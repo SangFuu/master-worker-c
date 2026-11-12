@@ -1,5 +1,5 @@
 /*
- * étudiants : prénom-nom1, prénom-nom2
+ * étudiants : Marwane EL FADILY, Orell DELAVAUD
  */
 
 #ifndef CONFIG_H
