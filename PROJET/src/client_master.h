@@ -41,14 +41,20 @@
 // . création/libération/initialisation de ressources (sémaphores, tubes, ...)
 void createPipes();
 void destroyPipes();
+
 void openPipesClient(int *fdToMaster, int *fdFromMaster);
 void closePipesClient(int fdToMaster, int fdFromMaster);
+
 void openPipesMaster(int *fdFromClient, int *fdToClient);
 void closePipesMaster(int fdFromClient, int fdToClient);
+
 
 int getSemaphoreClient(int numKey);
 void semaP(int semId);
 void semaV(int semId);
+
+int createSemaphoreMaster(int numKey, int initVal);
+void destroySemaphore(int semId);
 
 
 // . communications

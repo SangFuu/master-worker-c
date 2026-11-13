@@ -84,7 +84,7 @@ void closePipesMaster(int fdFromClient, int fdToClient) // ferme les tubes du co
     myassert(ret == 0, "Erreur close du tube master-client");
 }
 
-int getSemaphoreClient(int numKey) // génère une clé et créé un sémaphore pour le client
+int getSemaphoreClient(int numKey) // récupère le sémaphore en fonction de son numéro
 {
     key_t key;
     int semId;
@@ -114,4 +114,29 @@ void semaV(int semId) // vend le sémaphore (+1)
 
     ret = semop(semId, &operation, 1);
     myassert(ret != -1, "Erreur semop +1");
+}
+
+int createSemaphoreMaster(int numKey, int initVal) // créé un sémaphore
+{
+    key_t key;
+    int semId,ret;
+
+    key = ftok("client_master.h", numKey);
+    myassert(key != -1, "Erreur ftok creation master");
+
+    semId = semget(key, 1, IPC_CREAT | IPC_EXCL | 0641);
+    myassert(semId != -1, "Erreur semget creation master");
+
+    ret = semctl(semId, 0, SETVAL, initVal);
+    myassert(ret != -1, "Erreur semctl initialisation master");
+
+    return semId;
+}
+
+void destroySemaphore(int semId) // détruit le sémaphore
+{
+    int ret;
+
+    ret = semctl(semId, -1, IPC_RMID);
+    myassert(ret != -1, "Erreur semctl destruction master");
 }
