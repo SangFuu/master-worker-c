@@ -256,7 +256,7 @@ void sendData(const Data *data)
 
     // - envoi des paramètres supplémentaires au master (pour CM_ORDER_EXIST,
     //   CM_ORDER_INSERT et CM_ORDER_INSERT_MANY)
-    
+
 
     //END TODO
 }
@@ -264,10 +264,13 @@ void sendData(const Data *data)
 // attente de la réponse du master
 void receiveAnswer(const Data *data)
 {
-    myassert(data != NULL, "pb !");   //TODO à enlever (présent pour éviter le warning)
-
     //TODO
+    int adr,ret;
     // - récupération de l'accusé de réception du master (cf. CM_ANSWER_* dans client_master.h)
+    ret = read(data->fdReadFromMaster, &adr, sizeof(int));
+    myassert(ret != -1, "Erreur read adr dans receiveAnswer");
+    myassert(ret != 0, "Fermeture prematuree du tube master-client");
+    
     // - selon l'ordre et l'accusé de réception :
     //      . récupération de données supplémentaires du master si nécessaire
     // - affichage du résultat
