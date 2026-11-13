@@ -44,23 +44,23 @@ void destroyPipes() // détruit les tubes
     myassert(ret == 0, "Erreur unlink du tube master-client");
 }
 
-void openPipesClient(int *fdToMaster, int *fdFromMaster) // ouvre les tubes du coté client
+void openPipesClient(int *fdReadFromClient, int *fdWriteToClient) // ouvre les tubes du coté client
 {
-    *fdToMaster = open("pipe_client_to_master", O_WRONLY);
-    myassert(*fdToMaster != -1, "Erreur open ecriture du tube client-master");
+    *fdReadFromClient = open("pipe_client_to_master", O_WRONLY);
+    myassert(*fdReadFromClient != -1, "Erreur open ecriture du tube client-master");
 
-    *fdFromMaster = open("pipe_master_to_client", O_RDONLY);
-    myassert(*fdFromMaster != -1, "Erreur open lecture du tube master-client");
+    *fdWriteToClient = open("pipe_master_to_client", O_RDONLY);
+    myassert(*fdWriteToClient != -1, "Erreur open lecture du tube master-client");
 }
 
-void closePipesClient(int fdToMaster, int fdFromMaster) // ferme les tubes du coté client
+void closePipesClient(int fdReadFromClient, int fdWriteToClient) // ferme les tubes du coté client
 {
     int ret;
 
-    ret = close(fdToMaster);
+    ret = close(fdReadFromClient);
     myassert(ret == 0, "Erreur close du tube client-master");
 
-    ret = close(fdFromMaster);
+    ret = close(fdWriteToClient);
     myassert(ret == 0, "Erreur close du tube master-client");
 }
 

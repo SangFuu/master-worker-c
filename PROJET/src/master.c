@@ -257,8 +257,12 @@ void loop(Data *data)
     while (! end)
     {
         //TODO ouverture des tubes avec le client (cf. explications dans client.c)
+        openPipesClient(&(data->fdReadFromClient),&(data->fdWriteToClient));
 
-        int order = CM_ORDER_STOP;   //TODO pour que ça ne boucle pas, mais recevoir l'ordre du client
+        int order;   //TODO pour que ça ne boucle pas, mais recevoir l'ordre du client
+        int ret = read(data->fdReadFromClient, &order, sizeof(int));
+        myassert(ret == sizeof(int), "Erreur read order dans loop master");
+
         switch(order)
         {
           case CM_ORDER_STOP:
@@ -296,9 +300,10 @@ void loop(Data *data)
         }
 
         //TODO fermer les tubes nommés
-        //     il est important d'ouvrir et fermer les tubes nommés à chaque itération
-        //     voyez-vous pourquoi ?
+        closePipesMaster(data->fdReadFromClient, data->fdWriteToClient);
+
         //TODO attendre ordre du client avant de continuer (sémaphore pour une précédence)
+        semaP(data->semSync);
 
         TRACE0("[master] fin ordre\n");
     }
