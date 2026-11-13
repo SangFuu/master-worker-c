@@ -253,6 +253,7 @@ void sendData(const Data *data)
     // - envoi de l'ordre au master (cf. CM_ORDER_* dans client_master.h)
     ret = write(data->fdWriteToMaster, &(data->order), sizeof(int));
     myassert(ret != -1, "Erreur write order dans sendData");
+    myassert(ret == sizeof(int), "Ecriture partielle de order dans sendData");
 
     // - envoi des paramètres supplémentaires au master (pour CM_ORDER_EXIST,
     //   CM_ORDER_INSERT et CM_ORDER_INSERT_MANY)
@@ -270,6 +271,7 @@ void receiveAnswer(const Data *data)
     ret = read(data->fdReadFromMaster, &adr, sizeof(int));
     myassert(ret != -1, "Erreur read adr dans receiveAnswer");
     myassert(ret != 0, "Fermeture prematuree du tube master-client");
+    myassert(ret == sizeof(int), "Lecture partielle de adr dans receiveAnswer");
     
     // - selon l'ordre et l'accusé de réception :
     //      . récupération de données supplémentaires du master si nécessaire
