@@ -46,6 +46,9 @@ void closePipesClient(int fdToMaster, int fdFromMaster);
 void openPipesMaster(int *fdFromClient, int *fdToClient);
 void closePipesMaster(int fdFromClient, int fdToClient);
 
+int getSemaphoreClient(int numKey);
+
+
 
 // . communications
 

@@ -83,3 +83,17 @@ void closePipesMaster(int fdFromClient, int fdToClient) // ferme les tubes du co
     ret = close(fdToClient);
     myassert(ret == 0, "Erreur close du tube master-client");
 }
+
+int getSemaphoreClient(int numKey) // génère une clé et créé un sémaphore pour le client
+{
+    key_t key;
+    int semId;
+
+    key = ftok("client_master.h", numKey);
+    myassert(key != -1, "Erreur ftok client");
+
+    semId = semget(key, 1, 0);
+    myassert(semId != -1, "Erreur semget client");
+
+    return semId;
+}
