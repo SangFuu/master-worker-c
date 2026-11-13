@@ -25,11 +25,21 @@
 typedef struct
 {
     // communication avec le client
+    int fdReadFromClient;
+    int fdWriteToClient;
+    int semMutex;
+    int semSync;
+
     // données internes
+    bool hasRootWorker;
+
     // communication avec le premier worker (double tubes)
+    int fdWriteToFirstWorker;
+    int fdReadFromFirstWorker;
+
     // communication en provenance de tous les workers (un seul tube en lecture)
+    int fdReadFromAllWorkers;
     //TODO
-    int dummy;  //TODO à enlever (présent pour éviter le warning)
 } Data;
 
 
