@@ -22,3 +22,13 @@
 
 //TODO fonctions selon ce qu'il y a dans le .h
 
+void createPipes() // créé les tubes
+{
+    int ret;
+
+    ret = mkfifo("pipe_client_to_master", 0644);
+    myassert(ret == 0, "Erreur mkfifo du tube client vers master");
+
+    ret = mkfifo("pipe_master_to_client", 0644);
+    myassert(ret == 0, "Erreur mkfifo du tube master vers client");
+}
