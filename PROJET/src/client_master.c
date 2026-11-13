@@ -97,3 +97,21 @@ int getSemaphoreClient(int numKey) // génère une clé et créé un sémaphore 
 
     return semId;
 }
+
+void semaP(int semId) // prend le sémaphore (-1)
+{
+    struct sembuf operation = {0, -1, 0};
+    int ret;
+
+    ret = semop(semId, &operation, 1);
+    myassert(ret != -1, "Erreur semop -1");
+}
+
+void semaV(int semId) // vend le sémaphore (+1)
+{
+    struct sembuf operation = {0, +1, 0};
+    int ret;
+
+    ret = semop(semId, &operation, 1);
+    myassert(ret != -1, "Erreur semop +1");
+}
