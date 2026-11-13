@@ -40,7 +40,7 @@
 
 // . création/libération/initialisation de ressources (sémaphores, tubes, ...)
 void createPipes();
-
+void destroyPipes();
 
 // . communications
 

@@ -32,3 +32,14 @@ void createPipes() // créé les tubes
     ret = mkfifo("pipe_master_to_client", 0644);
     myassert(ret == 0, "Erreur mkfifo du tube master vers client");
 }
+
+void destroyPipes() // détruit les tubes
+{
+    int ret;
+
+    ret = unlink("pipe_client_to_master");
+    myassert(ret == 0, "Erreur unlink du tube client-master");
+
+    ret = unlink("pipe_client_to_master");
+    myassert(ret == 0, "Erreur unlink du tube master-client");
+}
