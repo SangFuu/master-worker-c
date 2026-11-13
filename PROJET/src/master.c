@@ -63,6 +63,12 @@ void init(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO initialisation data
+    data->fdReadFromClient = -1;
+    data->fdWriteToClient = -1;
+    data->hasRootWorker = false;
+    data->fdWriteToFirstWorker = -1;
+    data->fdReadFromFirstWorker = -1;
+    data->fdReadFromAllWorkers = -1;
 }
 
 
