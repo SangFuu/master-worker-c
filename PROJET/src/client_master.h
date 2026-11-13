@@ -43,6 +43,9 @@ void createPipes();
 void destroyPipes();
 void openPipesClient(int *fdToMaster, int *fdFromMaster);
 void closePipesClient(int fdToMaster, int fdFromMaster);
+void openPipesMaster(int *fdFromClient, int *fdToClient);
+void closePipesMaster(int fdFromClient, int fdToClient);
+
 
 // . communications
 

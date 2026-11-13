@@ -63,3 +63,23 @@ void closePipesClient(int fdToMaster, int fdFromMaster) // ferme les tubes du co
     ret = close(fdFromMaster);
     myassert(ret == 0, "Erreur close du tube master-client");
 }
+
+void openPipesMaster(int *fdFromClient, int *fdToClient) // ouvre les tubes du coté master
+{
+    *fdFromClient = open("pipe_client_to_master", O_RDONLY);
+    myassert(*fdFromClient != -1, "Erreur open lecture du tube client-master");
+
+    *fdToClient = open("pipe_master_to_client", O_WRONLY);
+    myassert(*fdToClient != -1, "Erreur open ecriture du tube master-client");
+}
+
+void closePipesMaster(int fdFromClient, int fdToClient) // ferme les tubes du coté master
+{
+    int ret;
+
+    ret = close(fdFromClient);
+    myassert(ret == 0, "Erreur close du tube client-master");
+
+    ret = close(fdToClient);
+    myassert(ret == 0, "Erreur close du tube master-client");
+}
