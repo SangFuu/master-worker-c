@@ -45,6 +45,11 @@
 typedef struct {
     // communication avec le master
     //TODO
+    int fdReadFromMaster;
+    int fdWriteToMaster;
+    int semMutex;
+    int semSync;
+
     // infos pour le travail à faire (récupérées sur la ligne de commande)
     int order;     // ordre de l'utilisateur (cf. CM_ORDER_* dans client_master.h)
     float elt;     // pour CM_ORDER_EXIST, CM_ORDER_INSERT, CM_ORDER_LOCAL
@@ -242,12 +247,14 @@ void lauchThreads(const Data *data)
 // envoi des données au master
 void sendData(const Data *data)
 {
-    myassert(data != NULL, "pb !");   //TODO à enlever (présent pour éviter le warning)
 
     //TODO
+    int ret;
     // - envoi de l'ordre au master (cf. CM_ORDER_* dans client_master.h)
+
     // - envoi des paramètres supplémentaires au master (pour CM_ORDER_EXIST,
     //   CM_ORDER_INSERT et CM_ORDER_INSERT_MANY)
+
     //END TODO
 }
 
