@@ -323,12 +323,20 @@ int main(int argc, char * argv[])
 
     //TODO
     // - création des sémaphores
+    data.semMutex = createSemaphoreMaster(1, 1);
+    data.semSync  = createSemaphoreMaster(2, 0);
+
     // - création des tubes nommés
+    createPipes();
+
     //END TODO
 
     loop(&data);
 
     //TODO destruction des tubes nommés, des sémaphores, ...
+    destroyPipes();
+    destroySemaphore(data.semMutex);
+    destroySemaphore(data.semSync);
 
     TRACE0("[master] terminaison\n");
     return EXIT_SUCCESS;
