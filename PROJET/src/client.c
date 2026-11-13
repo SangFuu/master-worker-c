@@ -251,9 +251,12 @@ void sendData(const Data *data)
     //TODO
     int ret;
     // - envoi de l'ordre au master (cf. CM_ORDER_* dans client_master.h)
+    ret = write(data->fdWriteToMaster, &(data->order), sizeof(int));
+    myassert(ret != -1, "Erreur write order dans sendData");
 
     // - envoi des paramètres supplémentaires au master (pour CM_ORDER_EXIST,
     //   CM_ORDER_INSERT et CM_ORDER_INSERT_MANY)
+    
 
     //END TODO
 }
