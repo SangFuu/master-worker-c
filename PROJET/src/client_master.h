@@ -41,6 +41,8 @@
 // . création/libération/initialisation de ressources (sémaphores, tubes, ...)
 void createPipes();
 void destroyPipes();
+void openPipesClient(int *fdToMaster, int *fdFromMaster);
+void closePipesClient(int fdToMaster, int fdFromMaster);
 
 // . communications
 
