@@ -287,6 +287,30 @@ void receiveAnswer(const Data *data)
     // - selon l'ordre et l'accusé de réception :
     //      . récupération de données supplémentaires du master si nécessaire
     // - affichage du résultat
+    switch (data->order)
+    {
+        case CM_ORDER_STOP:
+            break; //TODO
+        case CM_ORDER_HOW_MANY:
+            break; //TODO
+        case CM_ORDER_MINIMUM:
+            break; //TODO
+        case CM_ORDER_MAXIMUM:
+            break; //TODO
+        case CM_ORDER_EXIST:
+            break; //TODO
+        case CM_ORDER_SUM:
+            break; //TODO
+        case CM_ORDER_INSERT:
+            break; //TODO
+        case CM_ORDER_INSERT_MANY:
+            break; //TODO
+        case CM_ORDER_PRINT:
+            break; //TODO
+        default:
+            myassert(false, "Ordre inconnu dans receiveAnswer");
+            break;
+    }
     //END TODO
 }
 
