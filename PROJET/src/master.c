@@ -82,9 +82,20 @@ void orderStop(Data *data)
 
     //TODO
     // - traiter le cas ensemble vide (pas de premier worker)
-    // - envoyer au premier worker ordre de fin (cf. master_worker.h)
-    // - attendre sa fin
+    if (data->hasRootWorker)
+    {
+        //TODO
+        // - envoyer au premier worker ordre de fin (cf. master_worker.h)
+
+        // - attendre sa fin
+        
+    }
+    
     // - envoyer l'accusé de réception au client (cf. client_master.h)
+    int adr = CM_ANSWER_STOP_OK;
+    int ret = write(data->fdWriteToClient, &adr, sizeof(int));
+    myassert(ret != -1, "Erreur write adr dans orderStop");
+    myassert(ret == sizeof(int), "Ecriture partielle adr dans orderStop");
     //END TODO
 }
 
@@ -261,7 +272,7 @@ void loop(Data *data)
 
         int order;   //TODO pour que ça ne boucle pas, mais recevoir l'ordre du client
         int ret = read(data->fdReadFromClient, &order, sizeof(int));
-        myassert(ret == sizeof(int), "Erreur read order dans loop master");
+        myassert(ret == sizeof(int), "Lecture partielle de order dans loop master");
 
         switch(order)
         {
