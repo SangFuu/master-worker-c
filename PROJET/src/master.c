@@ -268,7 +268,7 @@ void loop(Data *data)
     while (! end)
     {
         //TODO ouverture des tubes avec le client (cf. explications dans client.c)
-        openPipesClient(&(data->fdReadFromClient),&(data->fdWriteToClient));
+        openPipesMaster(&(data->fdReadFromClient), &(data->fdWriteToClient));
 
         int order;   //TODO pour que ça ne boucle pas, mais recevoir l'ordre du client
         int ret = read(data->fdReadFromClient, &order, sizeof(int));
