@@ -291,7 +291,7 @@ void receiveAnswer(const Data *data)
     {
         case CM_ORDER_STOP:
             myassert(adr == CM_ANSWER_STOP_OK, "Erreur : reponse inattendue pour stop");
-            printf("Master arrêté avec succès.\n");
+            printf("Master arrete avec succes.\n");
             break;
         case CM_ORDER_HOW_MANY:
             break; //TODO
