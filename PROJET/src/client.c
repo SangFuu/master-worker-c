@@ -290,7 +290,9 @@ void receiveAnswer(const Data *data)
     switch (data->order)
     {
         case CM_ORDER_STOP:
-            break; //TODO
+            myassert(adr == CM_ANSWER_STOP_OK, "Erreur : reponse inattendue pour stop");
+            printf("Master arrêté avec succès.\n");
+            break;
         case CM_ORDER_HOW_MANY:
             break; //TODO
         case CM_ORDER_MINIMUM:
