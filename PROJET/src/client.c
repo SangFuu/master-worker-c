@@ -257,6 +257,17 @@ void sendData(const Data *data)
 
     // - envoi des paramètres supplémentaires au master (pour CM_ORDER_EXIST,
     //   CM_ORDER_INSERT et CM_ORDER_INSERT_MANY)
+    switch (data->order)
+    {
+        case CM_ORDER_EXIST:
+            break; //TODO
+        case CM_ORDER_INSERT:
+            break; //TODO
+        case CM_ORDER_INSERT_MANY:
+            break; //TODO
+        default:
+            break;
+    }
 
 
     //END TODO
