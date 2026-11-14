@@ -328,12 +328,19 @@ int main(int argc, char * argv[])
     else
     {
         //TODO
+        data.semMutex = getSemaphoreClient(1);
+        data.semSync  = getSemaphoreClient(2);
+
         // - entrer en section critique :
         //       . pour empêcher que 2 clients communiquent simultanément
         //       . le mutex est déjà créé par le master
+        semaP(data.semMutex);
+
         // - ouvrir les tubes nommés (ils sont déjà créés par le master)
         //       . les ouvertures sont bloquantes, il faut s'assurer que
         //         le master ouvre les tubes dans le même ordre
+        openPipesClient(&(data.fdWriteToMaster), &(data.fdReadFromMaster));
+
         //END TODO
 
         sendData(&data);
@@ -341,14 +348,18 @@ int main(int argc, char * argv[])
 
         //TODO
         // - sortir de la section critique
+        semaV(data.semMutex);
+
         // - libérer les ressources (fermeture des tubes, ...)
+        closePipesClient(data.fdWriteToMaster, data.fdReadFromMaster);
+
         // - débloquer le master grâce à un second sémaphore (cf. ci-dessous)
+        semaV(data.semSync);
         //
         // Une fois que le master a envoyé la réponse au client, il se bloque
         // sur un sémaphore ; le dernier point permet donc au master de continuer
         //
-        // N'hésitez pas à faire des fonctions annexes ; si la fonction main
-        // ne dépassait pas une trentaine de lignes, ce serait bien.
+
     }
     
     return EXIT_SUCCESS;
