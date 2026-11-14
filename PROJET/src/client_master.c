@@ -27,10 +27,10 @@ void createPipes() // créé les tubes
 {
     int ret;
 
-    ret = mkfifo("pipe_client_to_master", 0644);
+    ret = mkfifo("pipe_cl2ma", 0644);
     myassert(ret == 0, "Erreur mkfifo du tube client vers master");
 
-    ret = mkfifo("pipe_master_to_client", 0644);
+    ret = mkfifo("pipe_ma2cl", 0644);
     myassert(ret == 0, "Erreur mkfifo du tube master vers client");
 }
 
@@ -38,19 +38,19 @@ void destroyPipes() // détruit les tubes
 {
     int ret;
 
-    ret = unlink("pipe_client_to_master");
+    ret = unlink("pipe_cl2ma");
     myassert(ret == 0, "Erreur unlink du tube client-master");
 
-    ret = unlink("pipe_master_to_client");
+    ret = unlink("pipe_ma2cl");
     myassert(ret == 0, "Erreur unlink du tube master-client");
 }
 
 void openPipesClient(int *fdReadFromClient, int *fdWriteToClient) // ouvre les tubes du coté client
 {
-    *fdReadFromClient = open("pipe_client_to_master", O_WRONLY);
+    *fdReadFromClient = open("pipe_cl2ma", O_WRONLY);
     myassert(*fdReadFromClient != -1, "Erreur open ecriture du tube client-master");
 
-    *fdWriteToClient = open("pipe_master_to_client", O_RDONLY);
+    *fdWriteToClient = open("pipe_ma2cl", O_RDONLY);
     myassert(*fdWriteToClient != -1, "Erreur open lecture du tube master-client");
 }
 
@@ -67,10 +67,10 @@ void closePipesClient(int fdReadFromClient, int fdWriteToClient) // ferme les tu
 
 void openPipesMaster(int *fdFromClient, int *fdToClient) // ouvre les tubes du coté master
 {
-    *fdFromClient = open("pipe_client_to_master", O_RDONLY);
+    *fdFromClient = open("pipe_cl2ma", O_RDONLY);
     myassert(*fdFromClient != -1, "Erreur open lecture du tube client-master");
 
-    *fdToClient = open("pipe_master_to_client", O_WRONLY);
+    *fdToClient = open("pipe_ma2cl", O_WRONLY);
     myassert(*fdToClient != -1, "Erreur open ecriture du tube master-client");
 }
 
