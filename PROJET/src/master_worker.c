@@ -48,3 +48,10 @@ int mwReceiveInt(int fd)
     myassert(ret == sizeof(int), "Lecture partielle int");
     return val;
 }
+
+void mwSendFloat(int fd, float val)
+{
+    int ret = write(fd, &val, sizeof(float));
+    myassert(ret != -1, "Erreur write float");
+    myassert(ret == sizeof(float), "Ecriture partielle float");
+}
