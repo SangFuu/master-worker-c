@@ -64,3 +64,14 @@ float mwReceiveFloat(int fd)
     myassert(ret == sizeof(float), "Lecture partielle float");
     return val;
 }
+
+pid_t mwLaunchWorker(float elt, int fdToMaster, int *fdWriteToChild, int *fdReadFromChild)
+{
+    int pereToFils[2];
+    int filsToPere[2];
+
+    mwCreatePipe(pereToFils);
+    mwCreatePipe(filsToPere);
+
+    pid_t retFork = fork();
+    myassert(retFork != -1, "Erreur fork");
