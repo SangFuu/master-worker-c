@@ -32,3 +32,10 @@ void mwClose(int fd)
     int ret = close(fd);
     myassert(ret == 0, "Erreur close");
 }
+
+void mwSendInt(int fd, int val)
+{
+    int ret = write(fd, &val, sizeof(int));
+    myassert(ret != -1, "Erreur write int");
+    myassert(ret == sizeof(int), "Ecriture partielle int");
+}
