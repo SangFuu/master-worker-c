@@ -55,3 +55,12 @@ void mwSendFloat(int fd, float val)
     myassert(ret != -1, "Erreur write float");
     myassert(ret == sizeof(float), "Ecriture partielle float");
 }
+
+float mwReceiveFloat(int fd)
+{
+    float val;
+    int ret = read(fd, &val, sizeof(float));
+    myassert(ret != -1, "Erreur read float");
+    myassert(ret == sizeof(float), "Lecture partielle float");
+    return val;
+}
