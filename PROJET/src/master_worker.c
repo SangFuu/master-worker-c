@@ -21,3 +21,8 @@
 
 //TODO fonctions selon ce qu'il y a dans le .h
 
+void mwCreatePipe(int fds[2])
+{
+    int ret = pipe(fds);
+    myassert(ret == 0, "Erreur pipe");
+}
