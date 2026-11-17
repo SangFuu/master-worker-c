@@ -39,3 +39,12 @@ void mwSendInt(int fd, int val)
     myassert(ret != -1, "Erreur write int");
     myassert(ret == sizeof(int), "Ecriture partielle int");
 }
+
+int mwReceiveInt(int fd)
+{
+    int val;
+    int ret = read(fd, &val, sizeof(int));
+    myassert(ret != -1, "Erreur read int");
+    myassert(ret == sizeof(int), "Lecture partielle int");
+    return val;
+}
