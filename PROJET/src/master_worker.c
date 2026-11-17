@@ -7,6 +7,11 @@
 #endif
 
 //TODO include selon ce qu'il y a dans le .h
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
+#include <unistd.h>
+#include <sys/types.h>
 
 #include "utils.h"
 #include "myassert.h"
