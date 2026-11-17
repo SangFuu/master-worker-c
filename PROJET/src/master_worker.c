@@ -26,3 +26,9 @@ void mwCreatePipe(int fds[2])
     int ret = pipe(fds);
     myassert(ret == 0, "Erreur pipe");
 }
+
+void mwClose(int fd)
+{
+    int ret = close(fd);
+    myassert(ret == 0, "Erreur close");
+}
