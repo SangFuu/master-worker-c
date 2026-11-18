@@ -202,7 +202,37 @@ void orderMaximum(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
-    // cf. explications pour le minimum
+    int adr,ret;
+    // - si ensemble vide (pas de premier worker)
+    if (!data->hasRootWorker)
+    {
+        //       . envoyer l'accusé de réception dédié au client (cf. client_master.h)
+        adr = CM_ANSWER_MAXIMUM_EMPTY;
+        ret = write(data->fdWriteToClient, &adr, sizeof(int));
+        myassert(ret != -1, "Erreur write adr vide dans orderMaximum");
+        myassert(ret == sizeof(int), "Ecriture partielle adr vide dans orderMaximum");
+    }
+    // - sinon
+    else
+        {
+            //       . envoyer au premier worker ordre minimum (cf. master_worker.h)
+            //       . recevoir accusé de réception venant du worker concerné (cf. master_worker.h)
+            //       . recevoir résultat (la valeur) venant du worker concerné
+
+            float maxVal = 10.0f; //TEMP
+
+            //       . envoyer l'accusé de réception au client (cf. client_master.h)
+            adr = CM_ANSWER_MAXIMUM_OK;
+            ret = write(data->fdWriteToClient, &adr, sizeof(int));
+            myassert(ret != -1, "Erreur write adr dans orderMaximum");
+            myassert(ret == sizeof(int), "Ecriture partielle adr dans orderMaximum");
+
+            //       . envoyer le résultat au client
+            ret = write(data->fdWriteToClient, &maxVal, sizeof(float));
+            myassert(ret != -1, "Erreur write maxVal dans orderMaximum");
+            myassert(ret == sizeof(float), "Ecriture partielle maxVal dans orderMaximum");
+
+        }
     //END TODO
 }
 
