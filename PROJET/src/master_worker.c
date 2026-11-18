@@ -75,3 +75,37 @@ pid_t mwLaunchWorker(float elt, int fdToMaster, int *fdWriteToChild, int *fdRead
 
     pid_t retFork = fork();
     myassert(retFork != -1, "Erreur fork");
+
+    if (retFork == 0)
+    {
+        mwClose(pereToFils[1]);
+        mwClose(filsToPere[0]);
+
+        char sElt[64], sIn[16], sOut[16], sMaster[16];
+        sprintf(sElt, "%g", elt);
+        sprintf(sIn, "%d", pereToFils[0]);
+        sprintf(sOut, "%d", filsToPere[1]);
+        sprintf(sMaster, "%d", fdToMaster);
+
+        char *argv[6];
+        argv[0] = "./worker";
+        argv[1] = sElt;
+        argv[2] = sIn;
+        argv[3] = sOut;
+        argv[4] = sMaster;
+        argv[5] = NULL;
+
+        execv(argv[0], argv);
+        perror("Erreur execv worker");
+        myassert(false, "execv a echoue");
+        exit(EXIT_FAILURE);
+    }
+
+    mwClose(pereToFils[0]);
+    mwClose(filsToPere[1]);
+
+    *fdWriteToChild = pereToFils[1];
+    *fdReadFromChild = filsToPere[0];
+
+    return retFork;
+}
