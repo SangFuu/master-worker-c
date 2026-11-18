@@ -337,7 +337,7 @@ void orderSum(Data *data)
     ret = write(data->fdWriteToClient, &sum, sizeof(float));
     myassert(ret != -1, "Erreur write sum dans orderSum");
     myassert(ret == sizeof(float), "Ecriture partielle sum dans orderSum");
-    
+
     //END TODO
 }
 
@@ -346,6 +346,23 @@ void orderSum(Data *data)
  ************************************************************************/
 
 //TODO voir si une fonction annexe commune à orderInsert et orderInsertMany est justifiée
+void insertOne(Data *data, float elt)
+{
+    // - si ensemble vide (pas de premier worker)
+    if (!data->hasRootWorker)
+    {
+        //       . créer le premier worker avec l'élément reçu du client
+        data->hasRootWorker = true; //TEMP
+    }
+    // - sinon
+    else
+        {
+            //       . envoyer au premier worker ordre insertion (cf. master_worker.h)
+            //       . envoyer au premier worker l'élément à insérer
+        }
+    
+    // - recevoir accusé de réception venant du worker concerné (cf. master_worker.h)
+}
 
 void orderInsert(Data *data)
 {
@@ -353,14 +370,21 @@ void orderInsert(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
+    int ret,adr;
+    float elt;
     // - recevoir l'élément à insérer en provenance du client
-    // - si ensemble vide (pas de premier worker)
-    //       . créer le premier worker avec l'élément reçu du client
-    // - sinon
-    //       . envoyer au premier worker ordre insertion (cf. master_worker.h)
-    //       . envoyer au premier worker l'élément à insérer
-    // - recevoir accusé de réception venant du worker concerné (cf. master_worker.h)
+    ret = read(data->fdReadFromClient, &elt, sizeof(float));
+    myassert(ret != -1, "Erreur read elt dans orderInsert");
+    myassert(ret != 0, "Fermeture prematuree tube client-master dans orderInsert");
+    myassert(ret == sizeof(float), "Lecture partielle elt dans orderInsert");
+    
+    insertOne(data,elt);
+
     // - envoyer l'accusé de réception au client (cf. client_master.h)
+    adr = CM_ANSWER_INSERT_OK;
+    ret = write(data->fdWriteToClient, &adr, sizeof(int));
+    myassert(ret != -1, "Erreur write adr dans orderInsert");
+    myassert(ret == sizeof(int), "Ecriture partielle adr dans orderInsert");
     //END TODO
 }
 
@@ -374,10 +398,35 @@ void orderInsertMany(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
+    int ret,adr,len;
+
     // - recevoir le tableau d'éléments à insérer en provenance du client
+    ret = read(data->fdReadFromClient, &len, sizeof(int));
+    myassert(ret != -1, "Erreur read len dans orderInsertMany");
+    myassert(ret != 0, "Fermeture prematuree tube client-master dans orderInsertMany");
+    myassert(ret == sizeof(int), "Lecture partielle len dans orderInsertMany");
+
+    float *tab = malloc(len * sizeof(float));
+    myassert(tab != NULL, "Erreur malloc tab dans orderInsertMany");
+
+    ret = read(data->fdReadFromClient, tab, len * sizeof(float));
+    myassert(ret != -1, "Erreur read tab dans orderInsertMany");
+    myassert(ret != 0, "Fermeture prematuree tube client-master dans orderInsertMany");
+    myassert(ret == len * (int)sizeof(float), "Lecture partielle tab dans orderInsertMany");
+
     // - pour chaque élément du tableau
-    //       . l'insérer selon l'algo vu dans orderInsert (penser à factoriser le code)
+    for (int i = 0; i < len; i++)
+    {
+        //       . l'insérer selon l'algo vu dans orderInsert (penser à factoriser le code)
+        insertOneElement(data, tab[i]);
+    }
+
     // - envoyer l'accusé de réception au client (cf. client_master.h)
+    adr = CM_ANSWER_INSERT_MANY_OK;
+    ret = write(data->fdWriteToClient, &adr, sizeof(int));
+    myassert(ret != -1, "Erreur write adr dans orderInsertMany");
+    myassert(ret == sizeof(int), "Ecriture partielle adr dans orderInsertMany");
+    
     //END TODO
 }
 
