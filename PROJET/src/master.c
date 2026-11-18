@@ -246,19 +246,59 @@ void orderExist(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
+    int adr,ret;
     // - recevoir l'élément à tester en provenance du client
+    float elt;
+    ret = read(data->fdReadFromClient, &elt, sizeof(float));
+    myassert(ret != -1, "Erreur read elt dans orderExist");
+    myassert(ret != 0, "Fermeture prematuree du tube client-master dans orderExist");
+    myassert(ret == sizeof(float), "Lecture partielle elt dans orderExist");
+
     // - si ensemble vide (pas de premier worker)
-    //       . envoyer l'accusé de réception dédié au client (cf. client_master.h)
+    if (!data->hasRootWorker)
+    {
+        //       . envoyer l'accusé de réception dédié au client (cf. client_master.h)
+        adr = CM_ANSWER_EXIST_NO;
+        ret = write(data->fdWriteToClient, &adr, sizeof(int));
+        myassert(ret != -1, "Erreur write adr vide dans orderExist");
+        myassert(ret == sizeof(int), "Ecriture partielle adr vide dans orderExist");
+    }
     // - sinon
-    //       . envoyer au premier worker ordre existence (cf. master_worker.h)
-    //       . envoyer au premier worker l'élément à tester
-    //       . recevoir accusé de réception venant du worker concerné (cf. master_worker.h)
-    //       . si élément non présent
-    //             . envoyer l'accusé de réception dédié au client (cf. client_master.h)
-    //       . sinon
-    //             . recevoir résultat (une quantité) venant du worker concerné
-    //             . envoyer l'accusé de réception au client (cf. client_master.h)
-    //             . envoyer le résultat au client
+    else
+        {
+            //       . envoyer au premier worker ordre existence (cf. master_worker.h)
+            //       . envoyer au premier worker l'élément à tester
+            //       . recevoir accusé de réception venant du worker concerné (cf. master_worker.h)
+
+            bool present = (elt == 40.0f); //TEMP
+
+            //       . si élément non présent
+            if (!present)
+            {
+                //             . envoyer l'accusé de réception dédié au client (cf. client_master.h)
+                adr = CM_ANSWER_EXIST_NO;
+                ret = write(data->fdWriteToClient, &adr, sizeof(int));
+                myassert(ret != -1, "Erreur write adr absent dans orderExist");
+                myassert(ret == sizeof(int), "Ecriture partielle adr absent dans orderExist");
+            }
+            //       . sinon
+            else
+                {
+                    //             . recevoir résultat (une quantité) venant du worker concerné
+                    int card = 3; //TEMP
+
+                    //             . envoyer l'accusé de réception au client (cf. client_master.h)
+                    adr = CM_ANSWER_EXIST_YES;
+                    ret = write(data->fdWriteToClient, &adr, sizeof(int));
+                    myassert(ret != -1, "Erreur write adr present dans orderExist");
+                    myassert(ret == sizeof(int), "Ecriture partielle adr present dans orderExist");
+
+                    //             . envoyer le résultat au client
+                    ret = write(data->fdWriteToClient, &card, sizeof(int));
+                    myassert(ret != -1, "Erreur write card dans orderExist");
+                    myassert(ret == sizeof(int), "Ecriture partielle card dans orderExist");
+                }
+        }
     //END TODO
 }
 
