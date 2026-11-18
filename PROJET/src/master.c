@@ -109,8 +109,7 @@ void orderHowMany(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
-    int nbTotal;
-    int nbDistincts;
+    int adr,ret,nbTotal,nbDistincts;
 
     // - traiter le cas ensemble vide (pas de premier worker)
     if (!data->hasRootWorker)
@@ -129,8 +128,8 @@ void orderHowMany(Data *data)
         }
     
     // - envoyer l'accusé de réception au client (cf. client_master.h)
-    int adr = CM_ANSWER_HOW_MANY_OK;
-    int ret = write(data->fdWriteToClient, &adr, sizeof(int));
+    adr = CM_ANSWER_HOW_MANY_OK;
+    ret = write(data->fdWriteToClient, &adr, sizeof(int));
     myassert(ret != -1, "Erreur write adr dans orderHowMany");
     myassert(ret == sizeof(int), "Ecriture partielle adr dans orderHowMany");
 
@@ -311,12 +310,34 @@ void orderSum(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
+    int adr,ret;
+    float sum;
+
     // - traiter le cas ensemble vide (pas de premier worker) : la somme est alors 0
-    // - envoyer au premier worker ordre sum (cf. master_worker.h)
-    // - recevoir accusé de réception venant du premier worker (cf. master_worker.h)
-    // - recevoir résultat (la somme) venant du premier worker
+    if (!data->hasRootWorker)
+    {
+        sum = 0.0f;
+    }
+    else
+        {
+            // - envoyer au premier worker ordre sum (cf. master_worker.h)
+            // - recevoir accusé de réception venant du premier worker (cf. master_worker.h)
+            // - recevoir résultat (la somme) venant du premier worker
+
+            sum = 420.0f; //TEMP
+        }
+    
     // - envoyer l'accusé de réception au client (cf. client_master.h)
+    adr = CM_ANSWER_SUM_OK;
+    ret = write(data->fdWriteToClient, &adr, sizeof(int));
+    myassert(ret != -1, "Erreur write adr dans orderSum");
+    myassert(ret == sizeof(int), "Ecriture partielle adr dans orderSum");
+
     // - envoyer le résultat au client
+    ret = write(data->fdWriteToClient, &sum, sizeof(float));
+    myassert(ret != -1, "Erreur write sum dans orderSum");
+    myassert(ret == sizeof(float), "Ecriture partielle sum dans orderSum");
+    
     //END TODO
 }
 
