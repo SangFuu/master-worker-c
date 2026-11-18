@@ -109,8 +109,8 @@ void orderHowMany(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
-    int nbTotal; //TEMP
-    int nbDistincts; //TEMP
+    int nbTotal;
+    int nbDistincts;
 
     // - traiter le cas ensemble vide (pas de premier worker)
     if (!data->hasRootWorker)
@@ -156,14 +156,39 @@ void orderMinimum(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
+
+    int adr,ret;
     // - si ensemble vide (pas de premier worker)
-    //       . envoyer l'accusé de réception dédié au client (cf. client_master.h)
+    if (!data->hasRootWorker)
+    {
+        //       . envoyer l'accusé de réception dédié au client (cf. client_master.h)
+        adr = CM_ANSWER_MINIMUM_EMPTY;
+        ret = write(data->fdWriteToClient, &adr, sizeof(int));
+        myassert(ret != -1, "Erreur write adr vide dans orderMinimum");
+        myassert(ret == sizeof(int), "Ecriture partielle adr vide dans orderMinimum");
+    }
     // - sinon
-    //       . envoyer au premier worker ordre minimum (cf. master_worker.h)
-    //       . recevoir accusé de réception venant du worker concerné (cf. master_worker.h)
-    //       . recevoir résultat (la valeur) venant du worker concerné
-    //       . envoyer l'accusé de réception au client (cf. client_master.h)
-    //       . envoyer le résultat au client
+    else
+        {
+            //       . envoyer au premier worker ordre minimum (cf. master_worker.h)
+            //       . recevoir accusé de réception venant du worker concerné (cf. master_worker.h)
+            //       . recevoir résultat (la valeur) venant du worker concerné
+
+            float minVal = 10.0f; //TEMP
+
+            //       . envoyer l'accusé de réception au client (cf. client_master.h)
+            adr = CM_ANSWER_MINIMUM_OK;
+            ret = write(data->fdWriteToClient, &adr, sizeof(int));
+            myassert(ret != -1, "Erreur write adr dans orderMinimum");
+            myassert(ret == sizeof(int), "Ecriture partielle adr dans orderMinimum");
+
+            //       . envoyer le résultat au client
+            ret = write(data->fdWriteToClient, &minVal, sizeof(float));
+            myassert(ret != -1, "Erreur write minVal dans orderMinimum");
+            myassert(ret == sizeof(float), "Ecriture partielle minVal dans orderMinimum");
+
+        }
+    
     //END TODO
 }
 
