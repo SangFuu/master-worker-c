@@ -64,15 +64,11 @@ static void parseArgs(int argc, char * argv[], Data *data)
     if (argc != 5)
         usage(argv[0], "Nombre d'arguments incorrect");
 
-    //TODO initialisation data
-    
-    //TODO (à enlever) il faut remplir la structure data dans le code ci-dessus
-    float elt = strtof(argv[1], NULL);
-    int fdIn = strtol(argv[2], NULL, 10);
-    int fdOut = strtol(argv[3], NULL, 10);
-    int fdToMaster = strtol(argv[4], NULL, 10);
-    printf("%g %d %d %d\n", elt, fdIn, fdOut, fdToMaster);
-    //END TODO
+    data->elt = strtof(argv[1], NULL);
+    data->card = 1;
+    data->fdIn = strtol(argv[2], NULL, 10);
+    data->fdOut = strtol(argv[3], NULL, 10);
+    data->fdToMaster = strtol(argv[4], NULL, 10);
 }
 
 
