@@ -25,11 +25,20 @@
 typedef struct
 {
     // données internes (valeur de l'élément, cardinalité)
+    float elt;
+    int card;
     // communication avec le père (2 tubes) et avec le master (1 tube en écriture)
+    int fdIn;
+    int fdOut;
+    int fdToMaster;
     // communication avec le fils gauche s'il existe (2 tubes)
+    int fdToLeft;
+    int fdFromLeft;
+    pid_t pidLeft;
     // communication avec le fils droit s'il existe (2 tubes)
-    //TODO
-    int dummy;  //TODO à enlever (présent pour éviter le warning)
+    int fdToRight;
+    int fdFromRight;
+    pid_t pidRight;
 } Data;
 
 
