@@ -109,12 +109,40 @@ void orderHowMany(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
+    int nbTotal; //TEMP
+    int nbDistincts; //TEMP
+
     // - traiter le cas ensemble vide (pas de premier worker)
-    // - envoyer au premier worker ordre howmany (cf. master_worker.h)
-    // - recevoir accusé de réception venant du premier worker (cf. master_worker.h)
-    // - recevoir résultats (deux quantités) venant du premier worker
+    if (!data->hasRootWorker)
+    {
+        nbTotal = 0;
+        nbDistincts = 0;
+    }
+    else
+        {
+            // - envoyer au premier worker ordre howmany (cf. master_worker.h)
+            // - recevoir accusé de réception venant du premier worker (cf. master_worker.h)
+            // - recevoir résultats (deux quantités) venant du premier worker
+
+            nbTotal = 10; //TEMP
+            nbDistincts = 7; //TEMP
+        }
+    
     // - envoyer l'accusé de réception au client (cf. client_master.h)
+    int adr = CM_ANSWER_HOW_MANY_OK;
+    int ret = write(data->fdWriteToClient, &adr, sizeof(int));
+    myassert(ret != -1, "Erreur write adr dans orderHowMany");
+    myassert(ret == sizeof(int), "Ecriture partielle adr dans orderHowMany");
+
     // - envoyer les résultats au client
+    ret = write(data->fdWriteToClient, &nbTotal, sizeof(int));
+    myassert(ret != -1, "Erreur write nbTotal dans orderHowMany");
+    myassert(ret == sizeof(int), "Ecriture partielle nbTotal dans orderHowMany");
+
+    ret = write(data->fdWriteToClient, &nbDistincts, sizeof(int));
+    myassert(ret != -1, "Erreur write nbDistincts dans orderHowMany");
+    myassert(ret == sizeof(int), "Ecriture partielle nbDistincts dans orderHowMany");
+
     //END TODO
 }
 
