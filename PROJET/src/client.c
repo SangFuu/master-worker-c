@@ -260,11 +260,25 @@ void sendData(const Data *data)
     switch (data->order)
     {
         case CM_ORDER_EXIST:
-            break; //TODO
         case CM_ORDER_INSERT:
-            break; //TODO
+            ret = write(data->fdWriteToMaster, &(data->elt), sizeof(float));
+            myassert(ret != -1, "Erreur write elt dans sendData");
+            myassert(ret == sizeof(float), "Ecriture partielle de elt dans sendData");
+            break;
         case CM_ORDER_INSERT_MANY:
-            break; //TODO
+            float *tab = ut_generateTab(data->nb, data->min, data->max, 0);
+            myassert(tab != NULL, "Erreur allocation tab dans sendData");
+
+            ret = write(data->fdWriteToMaster, &(data->nb), sizeof(int));
+            myassert(ret != -1, "Erreur write nb dans sendData");
+            myassert(ret == sizeof(int), "Ecriture partielle de nb dans sendData");
+
+            ret = write(data->fdWriteToMaster, tab, data->nb * sizeof(float));
+            myassert(ret != -1, "Erreur write tab dans sendData");
+            myassert(ret == data->nb * (int)sizeof(float), "Ecriture partielle de tab dans sendData");
+
+            free(tab);
+            break;
         default:
             break;
     }
@@ -293,22 +307,32 @@ void receiveAnswer(const Data *data)
             myassert(adr == CM_ANSWER_STOP_OK, "Erreur : reponse inattendue pour stop");
             printf("Master arrete avec succes.\n");
             break;
+
         case CM_ORDER_HOW_MANY:
+            
             break; //TODO
+
         case CM_ORDER_MINIMUM:
             break; //TODO
+
         case CM_ORDER_MAXIMUM:
             break; //TODO
+
         case CM_ORDER_EXIST:
             break; //TODO
+
         case CM_ORDER_SUM:
             break; //TODO
+
         case CM_ORDER_INSERT:
             break; //TODO
+
         case CM_ORDER_INSERT_MANY:
             break; //TODO
+
         case CM_ORDER_PRINT:
             break; //TODO
+
         default:
             myassert(false, "Ordre inconnu dans receiveAnswer");
             break;

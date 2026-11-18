@@ -398,24 +398,24 @@ void orderInsertMany(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
-    int ret,adr,len;
+    int ret,adr,nb;
 
     // - recevoir le tableau d'éléments à insérer en provenance du client
-    ret = read(data->fdReadFromClient, &len, sizeof(int));
-    myassert(ret != -1, "Erreur read len dans orderInsertMany");
+    ret = read(data->fdReadFromClient, &nb, sizeof(int));
+    myassert(ret != -1, "Erreur read nb dans orderInsertMany");
     myassert(ret != 0, "Fermeture prematuree tube client-master dans orderInsertMany");
-    myassert(ret == sizeof(int), "Lecture partielle len dans orderInsertMany");
+    myassert(ret == sizeof(int), "Lecture partielle nb dans orderInsertMany");
 
-    float *tab = malloc(len * sizeof(float));
+    float *tab = malloc(nb * sizeof(float));
     myassert(tab != NULL, "Erreur malloc tab dans orderInsertMany");
 
-    ret = read(data->fdReadFromClient, tab, len * sizeof(float));
+    ret = read(data->fdReadFromClient, tab, nb * sizeof(float));
     myassert(ret != -1, "Erreur read tab dans orderInsertMany");
     myassert(ret != 0, "Fermeture prematuree tube client-master dans orderInsertMany");
-    myassert(ret == len * (int)sizeof(float), "Lecture partielle tab dans orderInsertMany");
+    myassert(ret == nb * (int)sizeof(float), "Lecture partielle tab dans orderInsertMany");
 
     // - pour chaque élément du tableau
-    for (int i = 0; i < len; i++)
+    for (int i = 0; i < nb; i++)
     {
         //       . l'insérer selon l'algo vu dans orderInsert (penser à factoriser le code)
         insertOneElement(data, tab[i]);
@@ -459,7 +459,7 @@ void orderPrint(Data *data)
     ret = write(data->fdWriteToClient, &adr, sizeof(int));
     myassert(ret != -1, "Erreur write adr dans orderPrint");
     myassert(ret == sizeof(int), "Ecriture partielle adr dans orderPrint");
-    
+
     //END TODO
 }
 
