@@ -322,15 +322,19 @@ int main(int argc, char * argv[])
 {
     Data data;
     parseArgs(argc, argv, &data);
-    TRACE3("    [worker (%d, %d) {%g}] : début worker\n", getpid(), getppid(), 3.14 /*TODO élément*/);
+    TRACE3("    [worker (%d, %d) {%g}] : début worker\n", getpid(), getppid(), data.elt);
 
     //TODO envoyer au master l'accusé de réception d'insertion (cf. master_worker.h)
+    mwSendInt(data.fdToMaster, MW_ANSWER_INSERT);
     //TODO note : en effet si je suis créé c'est qu'on vient d'insérer un élément : moi
 
     loop(&data);
 
     //TODO libérer les ressources : fermer les tubes, ...
+    mwClose(data.fdIn);
+    mwClose(data.fdOut);
+    mwClose(data.fdToMaster);
 
-    TRACE3("    [worker (%d, %d) {%g}] : fin worker\n", getpid(), getppid(), 3.14 /*TODO élément*/);
+    TRACE3("    [worker (%d, %d) {%g}] : fin worker\n", getpid(), getppid(), data.elt);
     return EXIT_SUCCESS;
 }
