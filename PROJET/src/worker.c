@@ -275,7 +275,7 @@ void loop(Data *data)
 
     while (! end)
     {
-        int order = MW_ORDER_STOP;   //TODO pour que ça ne boucle pas, mais recevoir l'ordre du père
+        int order = mwReceiveInt(data->fdIn);   //TODO pour que ça ne boucle pas, mais recevoir l'ordre du père
         switch(order)
         {
           case MW_ORDER_STOP:
