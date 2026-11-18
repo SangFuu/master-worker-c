@@ -426,7 +426,7 @@ void orderInsertMany(Data *data)
     ret = write(data->fdWriteToClient, &adr, sizeof(int));
     myassert(ret != -1, "Erreur write adr dans orderInsertMany");
     myassert(ret == sizeof(int), "Ecriture partielle adr dans orderInsertMany");
-    
+
     //END TODO
 }
 
@@ -440,11 +440,26 @@ void orderPrint(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
+    int adr,ret;
     // - traiter le cas ensemble vide (pas de premier worker)
-    // - envoyer au premier worker ordre print (cf. master_worker.h)
-    // - recevoir accusé de réception venant du premier worker (cf. master_worker.h)
-    //   note : ce sont les workers qui font les affichages
+    if (!data->hasRootWorker)
+    {
+        printf("[master] ensemble vide\n");
+    }
+    else
+        {
+            // - envoyer au premier worker ordre print (cf. master_worker.h)
+            // - recevoir accusé de réception venant du premier worker (cf. master_worker.h)
+            //   note : ce sont les workers qui font les affichages
+            printf("[master] TEMP orderPrint\n"); //TEMP
+        }
+    
     // - envoyer l'accusé de réception au client (cf. client_master.h)
+    adr = CM_ANSWER_PRINT_OK;
+    ret = write(data->fdWriteToClient, &adr, sizeof(int));
+    myassert(ret != -1, "Erreur write adr dans orderPrint");
+    myassert(ret == sizeof(int), "Ecriture partielle adr dans orderPrint");
+    
     //END TODO
 }
 
