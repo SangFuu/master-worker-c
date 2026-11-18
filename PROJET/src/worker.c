@@ -69,6 +69,13 @@ static void parseArgs(int argc, char * argv[], Data *data)
     data->fdIn = strtol(argv[2], NULL, 10);
     data->fdOut = strtol(argv[3], NULL, 10);
     data->fdToMaster = strtol(argv[4], NULL, 10);
+
+    data->fdToLeft = -1;
+    data->fdFromLeft = -1;
+    data->pidLeft = -1;
+    data->fdToRight = -1;
+    data->fdFromRight = -1;
+    data->pidRight = -1;
 }
 
 
