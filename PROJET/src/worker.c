@@ -86,7 +86,23 @@ void stopAction(Data *data)
 {
     TRACE3("    [worker (%d, %d) {%g}] : ordre stop\n", getpid(), getppid(), 3.14 /*TODO élément*/);
     myassert(data != NULL, "il faut l'environnement d'exécution");
+    if (data->pidLeft != -1)
+    {
+        mwSendInt(data->fdToLeft, MW_ORDER_STOP);
+        pid_t ret = waitpid(data->pidLeft, NULL, 0);
+        myassert(ret != -1, "Erreur waitpid fils gauche");
+        mwClose(data->fdToLeft);
+        mwClose(data->fdFromLeft);
+    }
 
+    if (data->pidRight != -1)
+    {
+        mwSendInt(data->fdToRight, MW_ORDER_STOP);
+        pid_t ret = waitpid(data->pidRight, NULL, 0);
+        myassert(ret != -1, "Erreur waitpid fils droit");
+        mwClose(data->fdToRight);
+        mwClose(data->fdFromRight);
+    }
     //TODO
     // - traiter les cas où les fils n'existent pas
     // - envoyer au worker gauche ordre de fin (cf. master_worker.h)
