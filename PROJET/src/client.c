@@ -190,8 +190,15 @@ static void parseArgs(int argc, char * argv[], Data *data)
 /************************************************************************
  * Partie multi-thread
  ************************************************************************/
-//TODO Une structure pour les arguments à passer à un thread (aucune variable globale autorisée)
-
+typedef struct
+{
+    const float *tab;
+    int debut;
+    int fin;
+    float elt;
+    int *result;
+    pthread_mutex_t *mutex;
+} ThreadData;
 //TODO
 // Code commun à tous les threads
 // Un thread s'occupe d'une portion du tableau et compte en interne le nombre de fois
