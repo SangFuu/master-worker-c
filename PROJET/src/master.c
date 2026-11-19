@@ -87,8 +87,15 @@ void orderStop(Data *data)
     {
         //TODO
         // - envoyer au premier worker ordre de fin (cf. master_worker.h)
-
+        mwSendInt(data->fdWriteToFirstWorker, MW_ORDER_STOP);
         // - attendre sa fin
+        pid_t retWait = waitpid(data->rootPid, NULL, 0);
+        myassert(retWait != -1, "Erreur waitpid premier worker");
+
+        mwClose(data->fdWriteToFirstWorker);
+        mwClose(data->fdReadFromFirstWorker);
+        mwClose(data->fdReadFromAllWorkers);
+        data->hasRootWorker = false;
         
     }
     
