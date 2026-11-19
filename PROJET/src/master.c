@@ -40,6 +40,7 @@ typedef struct
     // communication en provenance de tous les workers (un seul tube en lecture)
     int fdReadFromAllWorkers;
     //TODO
+    pid_t rootPid;
 } Data;
 
 
