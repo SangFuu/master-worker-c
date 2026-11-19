@@ -216,16 +216,23 @@ void orderInsert(Data *data)
     TRACE0("[master] ordre insertion\n");
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
-    //TODO
-    // - recevoir l'élément à insérer en provenance du client
-    // - si ensemble vide (pas de premier worker)
-    //       . créer le premier worker avec l'élément reçu du client
-    // - sinon
-    //       . envoyer au premier worker ordre insertion (cf. master_worker.h)
-    //       . envoyer au premier worker l'élément à insérer
-    // - recevoir accusé de réception venant du worker concerné (cf. master_worker.h)
-    // - envoyer l'accusé de réception au client (cf. client_master.h)
-    //END TODO
+        if (! data->hasRootWorker)
+    {
+        int workersToMaster[2];
+        mwCreatePipe(workersToMaster);
+        data->fdReadFromAllWorkers = workersToMaster[0];
+
+        data->rootPid = mwLaunchWorker(50, workersToMaster[1],
+                                       &(data->fdWriteToFirstWorker),
+                                       &(data->fdReadFromFirstWorker));
+        mwClose(workersToMaster[1]);
+        data->hasRootWorker = true;
+
+        int answer = mwReceiveInt(data->fdReadFromAllWorkers);
+        myassert(answer == MW_ANSWER_INSERT, "Mauvais accuse insertion");
+    }
+
+    mwSendInt(data->fdWriteToClient, CM_ANSWER_INSERT_OK);
 }
 
 
