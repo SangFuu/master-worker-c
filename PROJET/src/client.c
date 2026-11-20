@@ -389,12 +389,18 @@ void receiveAnswer(const Data *data)
             break;
 
         case CM_ORDER_INSERT:
+            myassert(adr == CM_ANSWER_INSERT_OK, "Erreur : reponse inattendue pour insert dans receiveAnswer");
+            printf("[client] Insertion de %g effectuee.\n", data->elt);
             break; //TODO
 
         case CM_ORDER_INSERT_MANY:
+            myassert(adr == CM_ANSWER_INSERT_MANY_OK, "Erreur : reponse inattendue pour insertmany dans receiveAnswer");
+            printf("[client] Insertion de %d elements effectuee.\n", data->nb);
             break; //TODO
 
         case CM_ORDER_PRINT:
+            myassert(adr == CM_ANSWER_PRINT_OK, "Erreur : reponse inattendue pour print dans receiveAnswer");
+            printf("[client] Affichage demande au master.\n");
             break; //TODO
 
         default:
