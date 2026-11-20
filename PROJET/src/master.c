@@ -418,7 +418,7 @@ void orderInsertMany(Data *data)
     for (int i = 0; i < nb; i++)
     {
         //       . l'insérer selon l'algo vu dans orderInsert (penser à factoriser le code)
-        insertOneElement(data, tab[i]);
+        insertOne(data, tab[i]);
     }
 
     // - envoyer l'accusé de réception au client (cf. client_master.h)

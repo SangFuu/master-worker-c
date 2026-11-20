@@ -266,6 +266,7 @@ void sendData(const Data *data)
             myassert(ret == sizeof(float), "Ecriture partielle de elt dans sendData");
             break;
         case CM_ORDER_INSERT_MANY:
+        {
             float *tab = ut_generateTab(data->nb, data->min, data->max, 0);
             myassert(tab != NULL, "Erreur allocation tab dans sendData");
 
@@ -279,6 +280,7 @@ void sendData(const Data *data)
 
             free(tab);
             break;
+        }
         default:
             break;
     }
