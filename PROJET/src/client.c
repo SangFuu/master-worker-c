@@ -231,7 +231,7 @@ void lauchThreads(const Data *data)
         if (tab[i] == data->elt)
             nbVerif ++;
     }
-    printf("Elément %g présent %d fois (%d attendu)\n", data->elt, result, nbVerif);
+    printf("[client] Elément %g présent %d fois (%d attendu)\n", data->elt, result, nbVerif);
     if (result == nbVerif)
         printf("=> ok ! le résultat calculé par les threads est correct\n");
     else
@@ -305,24 +305,88 @@ void receiveAnswer(const Data *data)
     {
         case CM_ORDER_STOP:
             myassert(adr == CM_ANSWER_STOP_OK, "Erreur : reponse inattendue pour stop");
-            printf("Master arrete avec succes.\n");
+            printf("[client] Master arrete avec succes.\n");
             break;
 
         case CM_ORDER_HOW_MANY:
-            
-            break; //TODO
+            myassert(adr == CM_ANSWER_HOW_MANY_OK, "Erreur : reponse inattendue pour howmany dans receiveAnswer");
+            int nbTotal, nbDistincts;
+
+            ret = read(data->fdReadFromMaster, &nbTotal, sizeof(int));
+            myassert(ret != -1, "Erreur read nbTotal dans receiveAnswer");
+            myassert(ret != 0, "Fermeture prematuree du tube master-client dans receiveAnswer");
+            myassert(ret == sizeof(int), "Lecture partielle de nbTotal dans receiveAnswer");
+
+            ret = read(data->fdReadFromMaster, &nbDistincts, sizeof(int));
+            myassert(ret != -1, "Erreur read nbDistincts dans receiveAnswer");
+            myassert(ret != 0, "Fermeture prematuree du tube master-client dans receiveAnswer");
+            myassert(ret == sizeof(int), "Lecture partielle de nbDistincts dans receiveAnswer");
+
+            printf("[client] Nombre d'elements : %d , dont %d distincts\n", nbTotal, nbDistincts);
+            break; 
 
         case CM_ORDER_MINIMUM:
-            break; //TODO
+            if (adr == CM_ANSWER_MINIMUM_EMPTY)
+                printf("[client] L'ensemble est vide (pas de minimum).\n");
+            else
+                {
+                    myassert(adr == CM_ANSWER_MINIMUM_OK, "Erreur : reponse inattendue pour min dans receiveAnswer");
+                    float minVal;
+
+                    ret = read(data->fdReadFromMaster, &minVal, sizeof(float));
+                    myassert(ret != -1, "Erreur read minVal dans receiveAnswer");
+                    myassert(ret != 0, "Fermeture prematuree du tube master-client dans receiveAnswer");
+                    myassert(ret == sizeof(float), "Lecture partielle de minVal dans receiveAnswer");
+
+                    printf("[client] Minimum : %g\n", minVal);
+                }
+            break; 
 
         case CM_ORDER_MAXIMUM:
-            break; //TODO
+            if (adr == CM_ANSWER_MAXIMUM_EMPTY)
+                printf("[client] L'ensemble est vide (pas de maximum).\n");
+            else
+                {
+                    myassert(adr == CM_ANSWER_MAXIMUM_OK, "Erreur : reponse inattendue pour max dans receiveAnswer");
+                    float maxVal;
+
+                    ret = read(data->fdReadFromMaster, &maxVal, sizeof(float));
+                    myassert(ret != -1, "Erreur read minVal dans receiveAnswer");
+                    myassert(ret != 0, "Fermeture prematuree du tube master-client dans receiveAnswer");
+                    myassert(ret == sizeof(float), "Lecture partielle de minVal dans receiveAnswer");
+
+                    printf("[client] Maximum : %g\n", maxVal);
+                }
+            break; 
 
         case CM_ORDER_EXIST:
-            break; //TODO
+            if (adr == CM_ANSWER_EXIST_NO)
+                printf("L'element %g n'est pas present dans l'ensemble.\n", data->elt);
+            else
+            {
+                myassert(adr == CM_ANSWER_EXIST_YES, "Erreur : reponse inattendue pour exist dans receiveAnswer");
+                int card;
+
+                ret = read(data->fdReadFromMaster, &card, sizeof(int));
+                myassert(ret != -1, "Erreur read card dans receiveAnswer");
+                myassert(ret != 0, "Fermeture prematuree du tube master-client dans receiveAnswer");
+                myassert(ret == sizeof(int), "Lecture partielle de card dans receiveAnswer");
+
+                printf("[client] L'element %g est present %d fois.\n", data->elt, card);
+            }
+            break; 
 
         case CM_ORDER_SUM:
-            break; //TODO
+            myassert(adr == CM_ANSWER_SUM_OK, "Erreur : reponse inattendue pour sum dans receiveAnswer");
+            float sum;
+
+            ret = read(data->fdReadFromMaster, &sum, sizeof(float));
+            myassert(ret != -1, "Erreur read sum dans receiveAnswer");
+            myassert(ret != 0, "Fermeture prematuree du tube master-client dans receiveAnswer");
+            myassert(ret == sizeof(float), "Lecture partielle de sum dans receiveAnswer");
+
+            printf("[client] Somme des elements = %g\n", sum);
+            break;
 
         case CM_ORDER_INSERT:
             break; //TODO
