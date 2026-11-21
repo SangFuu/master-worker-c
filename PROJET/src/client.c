@@ -199,14 +199,27 @@ typedef struct
     int *result;
     pthread_mutex_t *mutex;
 } ThreadData;
-//TODO
-// Code commun à tous les threads
-// Un thread s'occupe d'une portion du tableau et compte en interne le nombre de fois
-// où l'élément recherché est présent dans cette portion. On ajoute alors,
-// en section critique, ce nombre au compteur partagé par tous les threads.
-// Le compteur partagé est la variable "result" de "lauchThreads".
-// A vous de voir les paramètres nécessaires  (aucune variable globale autorisée)
-//END TODO
+
+void * codeThread(void * arg)
+{
+    ThreadData *td = (ThreadData *) arg;
+    int compteur = 0;
+    int ret;
+
+    for (int i = td->debut; i < td->fin; i++)
+    {
+        if (td->tab[i] == td->elt)
+            compteur ++;
+    }
+
+    ret = pthread_mutex_lock(td->mutex);
+    myassert(ret == 0, "Erreur pthread_mutex_lock");
+    (*(td->result)) += compteur;
+    ret = pthread_mutex_unlock(td->mutex);
+    myassert(ret == 0, "Erreur pthread_mutex_unlock");
+
+    return NULL;
+}
 
 void lauchThreads(const Data *data)
 {
