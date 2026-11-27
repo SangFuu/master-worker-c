@@ -210,28 +210,37 @@ void orderSum(Data *data)
  ************************************************************************/
 
 //TODO voir si une fonction annexe commune à orderInsert et orderInsertMany est justifiée
+static void insertOne(Data *data, float elt)
+{
+    if (! data->hasRootWorker)
+    {
+        int workersToMaster[2];
+        mwCreatePipe(workersToMaster);
+        data->fdReadFromAllWorkers = workersToMaster[0];
+
+        data->rootPid = mwLaunchWorker(elt, workersToMaster[1],
+                                       &(data->fdWriteToFirstWorker),
+                                       &(data->fdReadFromFirstWorker));
+        mwClose(workersToMaster[1]);
+        data->hasRootWorker = true;
+    }
+    else
+    {
+        mwSendInt(data->fdWriteToFirstWorker, MW_ORDER_INSERT);
+        mwSendFloat(data->fdWriteToFirstWorker, elt);
+    }
+
+    int answer = mwReceiveInt(data->fdReadFromAllWorkers);
+    myassert(answer == MW_ANSWER_INSERT, "Mauvais accuse insertion");
+}
 
 void orderInsert(Data *data)
 {
     TRACE0("[master] ordre insertion\n");
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
-        if (! data->hasRootWorker)
-    {
-        int workersToMaster[2];
-        mwCreatePipe(workersToMaster);
-        data->fdReadFromAllWorkers = workersToMaster[0];
-
-        data->rootPid = mwLaunchWorker(50, workersToMaster[1],
-                                       &(data->fdWriteToFirstWorker),
-                                       &(data->fdReadFromFirstWorker));
-        mwClose(workersToMaster[1]);
-        data->hasRootWorker = true;
-
-        int answer = mwReceiveInt(data->fdReadFromAllWorkers);
-        myassert(answer == MW_ANSWER_INSERT, "Mauvais accuse insertion");
-    }
-
+    float elt = mwReceiveFloat(data->fdReadFromClient);
+    insertOne(data, elt);
     mwSendInt(data->fdWriteToClient, CM_ANSWER_INSERT_OK);
 }
 
