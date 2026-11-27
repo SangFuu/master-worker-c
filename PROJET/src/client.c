@@ -312,10 +312,23 @@ void sendData(const Data *data)
     {
         case CM_ORDER_EXIST:
             break; //TODO
-        case CM_ORDER_INSERT:
-            break; //TODO
+                case CM_ORDER_INSERT:
+            ret = write(data->fdWriteToMaster, &(data->elt), sizeof(float));
+            myassert(ret != -1, "Erreur write elt dans sendData");
+            myassert(ret == sizeof(float), "Ecriture partielle de elt dans sendData");
+            break;//TODO
         case CM_ORDER_INSERT_MANY:
-            break; //TODO
+        {
+            float *tab = ut_generateTab(data->nb, data->min, data->max, 0);
+            ret = write(data->fdWriteToMaster, &(data->nb), sizeof(int));
+            myassert(ret != -1, "Erreur write nb dans sendData");
+            myassert(ret == sizeof(int), "Ecriture partielle de nb dans sendData");
+            ret = write(data->fdWriteToMaster, tab, data->nb * sizeof(float));
+            myassert(ret != -1, "Erreur write tab dans sendData");
+            myassert(ret == (int)(data->nb * sizeof(float)), "Ecriture partielle de tab dans sendData");
+            free(tab);
+            break;//TODO
+        }
         default:
             break;
     }
