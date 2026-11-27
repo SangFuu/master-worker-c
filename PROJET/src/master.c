@@ -305,6 +305,16 @@ void orderPrint(Data *data)
     //   note : ce sont les workers qui font les affichages
     // - envoyer l'accusé de réception au client (cf. client_master.h)
     //END TODO
+    if (! data->hasRootWorker)
+        printf("ensemble vide\n");
+    else
+    {
+        mwSendInt(data->fdWriteToFirstWorker, MW_ORDER_PRINT);
+        int answer = mwReceiveInt(data->fdReadFromFirstWorker);
+        myassert(answer == MW_ANSWER_PRINT, "Mauvais accuse print");
+        printf("\n");
+    }
+    mwSendInt(data->fdWriteToClient, CM_ANSWER_PRINT_OK);
 }
 
 
