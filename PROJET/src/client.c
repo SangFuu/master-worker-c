@@ -360,9 +360,31 @@ void receiveAnswer(const Data *data)
         case CM_ORDER_HOW_MANY:
             break; //TODO
         case CM_ORDER_MINIMUM:
-            break; //TODO
+            if (adr == CM_ANSWER_MINIMUM_EMPTY)
+                printf("pas de minimum : ensemble vide\n");
+            else
+            {
+                myassert(adr == CM_ANSWER_MINIMUM_OK, "Erreur : reponse inattendue pour min");
+                float min;
+                ret = read(data->fdReadFromMaster, &min, sizeof(float));
+                myassert(ret != -1, "Erreur read min dans receiveAnswer");
+                myassert(ret == sizeof(float), "Lecture partielle de min dans receiveAnswer");
+                printf("minimum : %g\n", min);
+            }
+            break;
         case CM_ORDER_MAXIMUM:
-            break; //TODO
+            if (adr == CM_ANSWER_MAXIMUM_EMPTY)
+                printf("pas de maximum : ensemble vide\n");
+            else
+            {
+                myassert(adr == CM_ANSWER_MAXIMUM_OK, "Erreur : reponse inattendue pour max");
+                float max;
+                ret = read(data->fdReadFromMaster, &max, sizeof(float));
+                myassert(ret != -1, "Erreur read max dans receiveAnswer");
+                myassert(ret == sizeof(float), "Lecture partielle de max dans receiveAnswer");
+                printf("maximum : %g\n", max);
+            }
+            break;
         case CM_ORDER_EXIST:
             break; //TODO
         case CM_ORDER_SUM:
@@ -376,7 +398,9 @@ void receiveAnswer(const Data *data)
             printf("insertion des %d éléments : ok\n", data->nb);
             break;
         case CM_ORDER_PRINT:
-            break; //TODO
+            myassert(adr == CM_ANSWER_PRINT_OK, "Erreur : reponse inattendue pour print");
+            printf("affichage des éléments (cf. console master)\n");
+            break;
         default:
             myassert(false, "Ordre inconnu dans receiveAnswer");
             break;
