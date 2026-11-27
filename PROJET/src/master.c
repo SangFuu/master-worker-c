@@ -170,6 +170,17 @@ void orderMaximum(Data *data)
     //TODO
     // cf. explications pour le minimum
     //END TODO
+    if (! data->hasRootWorker)
+        mwSendInt(data->fdWriteToClient, CM_ANSWER_MAXIMUM_EMPTY);
+    else
+    {
+        mwSendInt(data->fdWriteToFirstWorker, MW_ORDER_MAXIMUM);
+        int answer = mwReceiveInt(data->fdReadFromAllWorkers);
+        myassert(answer == MW_ANSWER_MAXIMUM, "Mauvais accuse maximum");
+        float max = mwReceiveFloat(data->fdReadFromAllWorkers);
+        mwSendInt(data->fdWriteToClient, CM_ANSWER_MAXIMUM_OK);
+        mwSendFloat(data->fdWriteToClient, max);
+    }
 }
 
 
