@@ -148,6 +148,13 @@ static void minimumAction(Data *data)
     //       . envoyer au worker gauche ordre minimum (cf. master_worker.h)
     //       . note : c'est un des descendants qui enverra le résultat au master
     //END TODO
+    if (data->pidLeft == -1)
+    {
+        mwSendInt(data->fdToMaster, MW_ANSWER_MINIMUM);
+        mwSendFloat(data->fdToMaster, data->elt);
+    }
+    else
+        mwSendInt(data->fdToLeft, MW_ORDER_MINIMUM);
 }
 
 
