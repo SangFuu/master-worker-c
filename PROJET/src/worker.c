@@ -280,6 +280,24 @@ static void printAction(Data *data)
     //       . recevoir accusé de réception (cf. master_worker.h)
     // - envoyer l'accusé de réception au père (cf. master_worker.h)
     //END TODO
+    if (data->pidLeft != -1)
+    {
+        mwSendInt(data->fdToLeft, MW_ORDER_PRINT);
+        int answer = mwReceiveInt(data->fdFromLeft);
+        myassert(answer == MW_ANSWER_PRINT, "Mauvais accuse print fils gauche");
+    }
+
+    printf("[%g, %d] ", data->elt, data->card);
+    fflush(stdout);
+
+    if (data->pidRight != -1)
+    {
+        mwSendInt(data->fdToRight, MW_ORDER_PRINT);
+        int answer = mwReceiveInt(data->fdFromRight);
+        myassert(answer == MW_ANSWER_PRINT, "Mauvais accuse print fils droit");
+    }
+
+    mwSendInt(data->fdOut, MW_ANSWER_PRINT);
 }
 
 
