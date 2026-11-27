@@ -169,6 +169,13 @@ static void maximumAction(Data *data)
     //TODO
     // cf. explications pour le minimum
     //END TODO
+    if (data->pidRight == -1)
+    {
+        mwSendInt(data->fdToMaster, MW_ANSWER_MAXIMUM);
+        mwSendFloat(data->fdToMaster, data->elt);
+    }
+    else
+        mwSendInt(data->fdToRight, MW_ORDER_MAXIMUM);
 }
 
 
