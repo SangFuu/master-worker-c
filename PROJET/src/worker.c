@@ -222,26 +222,29 @@ static void insertAction(Data *data)
     TRACE3("    [worker (%d, %d) {%g}] : ordre insert\n", getpid(), getppid(), data->elt);
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
-    //TODO
-    // - recevoir l'élément à insérer en provenance du père
-    // - si élément courant == élément à tester
-    //       . incrémenter la cardinalité courante
-    //       . envoyer au master l'accusé de réception (cf. master_worker.h)
-    // - sinon si (elt à tester < elt courant) et (pas de fils gauche)
-    //       . créer un worker à gauche avec l'élément reçu du client
-    //       . note : c'est ce worker qui enverra l'accusé de réception au master
-    // - sinon si (elt à tester > elt courant) et (pas de fils droit)
-    //       . créer un worker à droite avec l'élément reçu du client
-    //       . note : c'est ce worker qui enverra l'accusé de réception au master
-    // - sinon si (elt à insérer < elt courant)
-    //       . envoyer au worker gauche ordre insert (cf. master_worker.h)
-    //       . envoyer au worker gauche élément à insérer
-    //       . note : c'est un des descendants qui enverra l'accusé de réception au master
-    // - sinon (donc elt à insérer > elt courant)
-    //       . envoyer au worker droit ordre insert (cf. master_worker.h)
-    //       . envoyer au worker droit élément à insérer
-    //       . note : c'est un des descendants qui enverra l'accusé de réception au master
-    //END TODO
+    float elt = mwReceiveFloat(data->fdIn);
+
+    if (elt == data->elt)
+    {
+        data->card ++;
+        mwSendInt(data->fdToMaster, MW_ANSWER_INSERT);
+    }
+    else if ((elt < data->elt) && (data->pidLeft == -1))
+        data->pidLeft = mwLaunchWorker(elt, data->fdToMaster,
+                                       &(data->fdToLeft), &(data->fdFromLeft));
+    else if ((elt > data->elt) && (data->pidRight == -1))
+        data->pidRight = mwLaunchWorker(elt, data->fdToMaster,
+                                        &(data->fdToRight), &(data->fdFromRight));
+    else if (elt < data->elt)
+    {
+        mwSendInt(data->fdToLeft, MW_ORDER_INSERT);
+        mwSendFloat(data->fdToLeft, elt);
+    }
+    else
+    {
+        mwSendInt(data->fdToRight, MW_ORDER_INSERT);
+        mwSendFloat(data->fdToRight, elt);
+    }
 }
 
 
