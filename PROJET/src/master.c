@@ -252,13 +252,19 @@ void orderInsertMany(Data *data)
 {
     TRACE0("[master] ordre insertion tableau\n");
     myassert(data != NULL, "il faut l'environnement d'exécution");
-
     //TODO
     // - recevoir le tableau d'éléments à insérer en provenance du client
     // - pour chaque élément du tableau
     //       . l'insérer selon l'algo vu dans orderInsert (penser à factoriser le code)
     // - envoyer l'accusé de réception au client (cf. client_master.h)
     //END TODO
+    int nb = mwReceiveInt(data->fdReadFromClient);
+    for (int i = 0; i < nb; i++)
+    {
+        float elt = mwReceiveFloat(data->fdReadFromClient);
+        insertOne(data, elt);
+    }
+    mwSendInt(data->fdWriteToClient, CM_ANSWER_INSERT_MANY_OK);
 }
 
 
