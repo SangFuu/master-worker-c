@@ -316,7 +316,7 @@ void sendData(const Data *data)
             ret = write(data->fdWriteToMaster, &(data->elt), sizeof(float));
             myassert(ret != -1, "Erreur write elt dans sendData");
             myassert(ret == sizeof(float), "Ecriture partielle de elt dans sendData");
-            break;//TODO
+            break;
         case CM_ORDER_INSERT_MANY:
         {
             float *tab = ut_generateTab(data->nb, data->min, data->max, 0);
@@ -327,7 +327,7 @@ void sendData(const Data *data)
             myassert(ret != -1, "Erreur write tab dans sendData");
             myassert(ret == (int)(data->nb * sizeof(float)), "Ecriture partielle de tab dans sendData");
             free(tab);
-            break;//TODO
+            break;
         }
         default:
             break;
@@ -368,9 +368,13 @@ void receiveAnswer(const Data *data)
         case CM_ORDER_SUM:
             break; //TODO
         case CM_ORDER_INSERT:
-            break; //TODO
+            myassert(adr == CM_ANSWER_INSERT_OK, "Erreur : reponse inattendue pour insert");
+            printf("insertion de l'élément %g : ok\n", data->elt);
+            break;
         case CM_ORDER_INSERT_MANY:
-            break; //TODO
+            myassert(adr == CM_ANSWER_INSERT_MANY_OK, "Erreur : reponse inattendue pour insertmany");
+            printf("insertion des %d éléments : ok\n", data->nb);
+            break;
         case CM_ORDER_PRINT:
             break; //TODO
         default:
