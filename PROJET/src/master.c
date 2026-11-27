@@ -145,6 +145,17 @@ void orderMinimum(Data *data)
     //       . envoyer l'accusé de réception au client (cf. client_master.h)
     //       . envoyer le résultat au client
     //END TODO
+    if (! data->hasRootWorker)
+        mwSendInt(data->fdWriteToClient, CM_ANSWER_MINIMUM_EMPTY);
+    else
+    {
+        mwSendInt(data->fdWriteToFirstWorker, MW_ORDER_MINIMUM);
+        int answer = mwReceiveInt(data->fdReadFromAllWorkers);
+        myassert(answer == MW_ANSWER_MINIMUM, "Mauvais accuse minimum");
+        float min = mwReceiveFloat(data->fdReadFromAllWorkers);
+        mwSendInt(data->fdWriteToClient, CM_ANSWER_MINIMUM_OK);
+        mwSendFloat(data->fdWriteToClient, min);
+    }
 }
 
 
