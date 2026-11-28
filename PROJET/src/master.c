@@ -228,13 +228,16 @@ void orderExist(Data *data)
     else
         {
             //       . envoyer au premier worker ordre existence (cf. master_worker.h)
-            //       . envoyer au premier worker l'élément à tester
-            //       . recevoir accusé de réception venant du worker concerné (cf. master_worker.h)
+            mwSendInt(data->fdWriteToFirstWorker, MW_ORDER_EXIST);
 
-            bool present = (elt == 40.0f); //TEMP
+            //       . envoyer au premier worker l'élément à tester
+            mwSendFloat(data->fdWriteToFirstWorker, elt);
+            
+            //       . recevoir accusé de réception venant du worker concerné (cf. master_worker.h)
+            int adrWorker = mwReceiveInt(data->fdReadFromAllWorkers);
 
             //       . si élément non présent
-            if (!present)
+            if (adrWorker == MW_ANSWER_EXIST_NO)
             {
                 //             . envoyer l'accusé de réception dédié au client (cf. client_master.h)
                 adr = CM_ANSWER_EXIST_NO;
@@ -245,8 +248,10 @@ void orderExist(Data *data)
             //       . sinon
             else
                 {
+                    myassert(adrWorker == MW_ANSWER_EXIST_YES, "Erreur : reponse inattendue du worker dans orderExist");
+                    
                     //             . recevoir résultat (une quantité) venant du worker concerné
-                    int card = 3; //TEMP
+                    int card = mwReceiveInt(data->fdReadFromAllWorkers);
 
                     //             . envoyer l'accusé de réception au client (cf. client_master.h)
                     adr = CM_ANSWER_EXIST_YES;

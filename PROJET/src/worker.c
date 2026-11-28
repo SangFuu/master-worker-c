@@ -189,21 +189,51 @@ static void existAction(Data *data)
 
     //TODO
     // - recevoir l'élément à tester en provenance du père
+    float elt = mwReceiveFloat(data->fdIn);
     // - si élément courant == élément à tester
-    //       . envoyer au master l'accusé de réception de réussite (cf. master_worker.h)
-    //       . envoyer cardinalité de l'élément courant au master
+    if (data->elt == elt)
+    {
+        //       . envoyer au master l'accusé de réception de réussite (cf. master_worker.h)
+        mwSendInt(data->fdToMaster, MW_ANSWER_EXIST_YES);
+
+        //       . envoyer cardinalité de l'élément courant au master
+        mwSendInt(data->fdToMaster, data->card);
+    }
     // - sinon si (elt à tester < elt courant) et (pas de fils gauche)
-    //       . envoyer au master l'accusé de réception d'échec (cf. master_worker.h)
-    // - sinon si (elt à tester > elt courant) et (pas de fils droit)
-    //       . envoyer au master l'accusé de réception d'échec (cf. master_worker.h)
-    // - sinon si (elt à tester < elt courant)
-    //       . envoyer au worker gauche ordre exist (cf. master_worker.h)
-    //       . envoyer au worker gauche élément à tester
-    //       . note : c'est un des descendants qui enverra le résultat au master
-    // - sinon (donc elt à tester > elt courant)
-    //       . envoyer au worker droit ordre exist (cf. master_worker.h)
-    //       . envoyer au worker droit élément à tester
-    //       . note : c'est un des descendants qui enverra le résultat au master
+    else
+        if ((elt < data->elt) && (data->pidLeft == -1))
+        {
+            //       . envoyer au master l'accusé de réception d'échec (cf. master_worker.h)
+            mwSendInt(data->fdToMaster, MW_ANSWER_EXIST_NO);
+        }
+        // - sinon si (elt à tester > elt courant) et (pas de fils droit)
+        else
+            if ((elt > data->elt) && (data->pidRight == -1))
+            {
+                //       . envoyer au master l'accusé de réception d'échec (cf. master_worker.h)
+                mwSendInt(data->fdToMaster, MW_ANSWER_EXIST_NO);
+            }
+            // - sinon si (elt à tester < elt courant)
+            else
+                if (elt < data->elt)
+                {
+                    //       . envoyer au worker gauche ordre exist (cf. master_worker.h)
+                    mwSendInt(data->fdToLeft, MW_ORDER_EXIST);
+
+                    //       . envoyer au worker gauche élément à tester
+                    mwSendFloat(data->fdToLeft, elt);
+
+                    //       . note : c'est un des descendants qui enverra le résultat au master
+                }
+                // - sinon (donc elt à tester > elt courant)
+                else
+                    {
+                        //       . envoyer au worker droit ordre exist (cf. master_worker.h)
+                        mwSendInt(data->fdToRight, MW_ORDER_EXIST);
+                        //       . envoyer au worker droit élément à tester
+                        mwSendFloat(data->fdToRight, elt);
+                        //       . note : c'est un des descendants qui enverra le résultat au master
+                    }
     //END TODO
 }
 
