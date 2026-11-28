@@ -279,13 +279,43 @@ static void sumAction(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
+    float sumG = 0.0f;
+    float sumD = 0.0f;
+
     // - traiter les cas où les fils n'existent pas
     // - pour chaque fils
-    //       . envoyer ordre sum (cf. master_worker.h)
-    //       . recevoir accusé de réception (cf. master_worker.h)
-    //       . recevoir résultat (somme du fils) venant du fils
+    if (data->pidLeft != -1)
+    {
+        //       . envoyer ordre sum (cf. master_worker.h)
+        mwSendInt(data->fdToLeft, MW_ORDER_SUM);
+
+        //       . recevoir accusé de réception (cf. master_worker.h)
+        int adr = mwReceiveInt(data->fdFromLeft);
+        myassert(adr == MW_ANSWER_SUM, "Mauvais accuse sum fils gauche");
+
+        //       . recevoir résultat (somme du fils) venant du fils
+        sumG = mwReceiveFloat(data->fdFromLeft);
+    }
+
+    if (data->pidRight != -1)
+    {
+        //       . envoyer ordre sum (cf. master_worker.h)
+        mwSendInt(data->fdToRight, MW_ORDER_SUM);
+
+        //       . recevoir accusé de réception (cf. master_worker.h)
+        int adr = mwReceiveInt(data->fdFromRight);
+        myassert(adr == MW_ANSWER_SUM, "Mauvais accuse sum fils droit");
+
+        //       . recevoir résultat (somme du fils) venant du fils
+        sumG = mwReceiveFloat(data->fdFromRight);
+    }
+    
     // - envoyer l'accusé de réception au père (cf. master_worker.h)
+    mwSendInt(data->fdOut, MW_ANSWER_SUM);
+
     // - envoyer le résultat (le cumul des deux quantités + la valeur locale) au père
+    mwSendFloat(data->fdOut, sumG + sumD + (data->elt * data->card));
+    
     //END TODO
 }
 
