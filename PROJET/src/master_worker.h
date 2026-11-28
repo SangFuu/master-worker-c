@@ -38,14 +38,5 @@
 // . communications
 // . lancement d'un worker
 //END TODO
-void mwCreatePipe(int fds[2]);
-void mwClose(int fd);
-
-void mwSendInt(int fd, int val);
-int mwReceiveInt(int fd);
-void mwSendFloat(int fd, float val);
-float mwReceiveFloat(int fd);
-
-pid_t mwLaunchWorker(float elt, int fdToMaster, int *fdWriteToChild, int *fdReadFromChild);
 
 #endif

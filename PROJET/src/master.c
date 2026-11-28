@@ -40,7 +40,6 @@ typedef struct
     // communication en provenance de tous les workers (un seul tube en lecture)
     int fdReadFromAllWorkers;
     //TODO
-    pid_t rootPid;
 } Data;
 
 
@@ -87,15 +86,8 @@ void orderStop(Data *data)
     {
         //TODO
         // - envoyer au premier worker ordre de fin (cf. master_worker.h)
-        mwSendInt(data->fdWriteToFirstWorker, MW_ORDER_STOP);
-        // - attendre sa fin
-        pid_t retWait = waitpid(data->rootPid, NULL, 0);
-        myassert(retWait != -1, "Erreur waitpid premier worker");
 
-        mwClose(data->fdWriteToFirstWorker);
-        mwClose(data->fdReadFromFirstWorker);
-        mwClose(data->fdReadFromAllWorkers);
-        data->hasRootWorker = false;
+        // - attendre sa fin
         
     }
     
