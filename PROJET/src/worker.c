@@ -307,7 +307,7 @@ static void sumAction(Data *data)
         myassert(adr == MW_ANSWER_SUM, "Mauvais accuse sum fils droit");
 
         //       . recevoir résultat (somme du fils) venant du fils
-        sumG = mwReceiveFloat(data->fdFromRight);
+        sumD = mwReceiveFloat(data->fdFromRight);
     }
     
     // - envoyer l'accusé de réception au père (cf. master_worker.h)
@@ -315,7 +315,7 @@ static void sumAction(Data *data)
 
     // - envoyer le résultat (le cumul des deux quantités + la valeur locale) au père
     mwSendFloat(data->fdOut, sumG + sumD + (data->elt * data->card));
-    
+
     //END TODO
 }
 
