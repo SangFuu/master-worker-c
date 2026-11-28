@@ -311,7 +311,6 @@ void sendData(const Data *data)
     switch (data->order)
     {
         case CM_ORDER_EXIST:
-            break;
         case CM_ORDER_INSERT:
             ret = write(data->fdWriteToMaster, &(data->elt), sizeof(float));
             myassert(ret != -1, "Erreur write elt dans sendData");
@@ -415,7 +414,7 @@ void receiveAnswer(const Data *data)
 
         case CM_ORDER_EXIST:
             if (adr == CM_ANSWER_EXIST_NO)
-                printf("L'element %g n'est pas present dans l'ensemble.\n", data->elt);
+                printf("[client] L'element %g n'est pas present dans l'ensemble.\n", data->elt);
             else
             {
                 myassert(adr == CM_ANSWER_EXIST_YES, "Erreur : reponse inattendue pour exist dans receiveAnswer");
