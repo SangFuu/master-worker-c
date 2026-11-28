@@ -80,6 +80,11 @@ pid_t mwLaunchWorker(float elt, int fdToMaster, int *fdWriteToChild, int *fdRead
     {
         mwClose(pereToFils[1]);
         mwClose(filsToPere[0]);
+        
+        // on ferme tous les descripteurs herites du pere sauf les 3 utiles au worker
+        for (int fd = 3; fd < 256; fd++)
+            if (fd != pereToFils[0] && fd != filsToPere[1] && fd != fdToMaster)
+                close(fd);
 
         char sElt[64], sIn[16], sOut[16], sMaster[16];
         sprintf(sElt, "%g", elt);
