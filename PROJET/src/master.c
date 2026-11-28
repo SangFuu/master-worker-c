@@ -117,12 +117,39 @@ void orderHowMany(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
+    int adr,ret,nbTotal,nbDistincts;
+
     // - traiter le cas ensemble vide (pas de premier worker)
-    // - envoyer au premier worker ordre howmany (cf. master_worker.h)
-    // - recevoir accusé de réception venant du premier worker (cf. master_worker.h)
-    // - recevoir résultats (deux quantités) venant du premier worker
+    if (!data->hasRootWorker)
+    {
+        nbTotal = 0;
+        nbDistincts = 0;
+    }
+    else
+        {
+            // - envoyer au premier worker ordre howmany (cf. master_worker.h)
+            // - recevoir accusé de réception venant du premier worker (cf. master_worker.h)
+            // - recevoir résultats (deux quantités) venant du premier worker
+
+            nbTotal = 10; //TEMP
+            nbDistincts = 7; //TEMP
+        }
+    
     // - envoyer l'accusé de réception au client (cf. client_master.h)
+    adr = CM_ANSWER_HOW_MANY_OK;
+    ret = write(data->fdWriteToClient, &adr, sizeof(int));
+    myassert(ret != -1, "Erreur write adr dans orderHowMany");
+    myassert(ret == sizeof(int), "Ecriture partielle adr dans orderHowMany");
+
     // - envoyer les résultats au client
+    ret = write(data->fdWriteToClient, &nbTotal, sizeof(int));
+    myassert(ret != -1, "Erreur write nbTotal dans orderHowMany");
+    myassert(ret == sizeof(int), "Ecriture partielle nbTotal dans orderHowMany");
+
+    ret = write(data->fdWriteToClient, &nbDistincts, sizeof(int));
+    myassert(ret != -1, "Erreur write nbDistincts dans orderHowMany");
+    myassert(ret == sizeof(int), "Ecriture partielle nbDistincts dans orderHowMany");
+
     //END TODO
 }
 
@@ -135,16 +162,6 @@ void orderMinimum(Data *data)
     TRACE0("[master] ordre minimum\n");
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
-    //TODO
-    // - si ensemble vide (pas de premier worker)
-    //       . envoyer l'accusé de réception dédié au client (cf. client_master.h)
-    // - sinon
-    //       . envoyer au premier worker ordre minimum (cf. master_worker.h)
-    //       . recevoir accusé de réception venant du worker concerné (cf. master_worker.h)
-    //       . recevoir résultat (la valeur) venant du worker concerné
-    //       . envoyer l'accusé de réception au client (cf. client_master.h)
-    //       . envoyer le résultat au client
-    //END TODO
     if (! data->hasRootWorker)
         mwSendInt(data->fdWriteToClient, CM_ANSWER_MINIMUM_EMPTY);
     else
@@ -167,9 +184,6 @@ void orderMaximum(Data *data)
     TRACE0("[master] ordre maximum\n");
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
-    //TODO
-    // cf. explications pour le minimum
-    //END TODO
     if (! data->hasRootWorker)
         mwSendInt(data->fdWriteToClient, CM_ANSWER_MAXIMUM_EMPTY);
     else
@@ -193,19 +207,59 @@ void orderExist(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
+    int adr,ret;
     // - recevoir l'élément à tester en provenance du client
+    float elt;
+    ret = read(data->fdReadFromClient, &elt, sizeof(float));
+    myassert(ret != -1, "Erreur read elt dans orderExist");
+    myassert(ret != 0, "Fermeture prematuree du tube client-master dans orderExist");
+    myassert(ret == sizeof(float), "Lecture partielle elt dans orderExist");
+
     // - si ensemble vide (pas de premier worker)
-    //       . envoyer l'accusé de réception dédié au client (cf. client_master.h)
+    if (!data->hasRootWorker)
+    {
+        //       . envoyer l'accusé de réception dédié au client (cf. client_master.h)
+        adr = CM_ANSWER_EXIST_NO;
+        ret = write(data->fdWriteToClient, &adr, sizeof(int));
+        myassert(ret != -1, "Erreur write adr vide dans orderExist");
+        myassert(ret == sizeof(int), "Ecriture partielle adr vide dans orderExist");
+    }
     // - sinon
-    //       . envoyer au premier worker ordre existence (cf. master_worker.h)
-    //       . envoyer au premier worker l'élément à tester
-    //       . recevoir accusé de réception venant du worker concerné (cf. master_worker.h)
-    //       . si élément non présent
-    //             . envoyer l'accusé de réception dédié au client (cf. client_master.h)
-    //       . sinon
-    //             . recevoir résultat (une quantité) venant du worker concerné
-    //             . envoyer l'accusé de réception au client (cf. client_master.h)
-    //             . envoyer le résultat au client
+    else
+        {
+            //       . envoyer au premier worker ordre existence (cf. master_worker.h)
+            //       . envoyer au premier worker l'élément à tester
+            //       . recevoir accusé de réception venant du worker concerné (cf. master_worker.h)
+
+            bool present = (elt == 40.0f); //TEMP
+
+            //       . si élément non présent
+            if (!present)
+            {
+                //             . envoyer l'accusé de réception dédié au client (cf. client_master.h)
+                adr = CM_ANSWER_EXIST_NO;
+                ret = write(data->fdWriteToClient, &adr, sizeof(int));
+                myassert(ret != -1, "Erreur write adr absent dans orderExist");
+                myassert(ret == sizeof(int), "Ecriture partielle adr absent dans orderExist");
+            }
+            //       . sinon
+            else
+                {
+                    //             . recevoir résultat (une quantité) venant du worker concerné
+                    int card = 3; //TEMP
+
+                    //             . envoyer l'accusé de réception au client (cf. client_master.h)
+                    adr = CM_ANSWER_EXIST_YES;
+                    ret = write(data->fdWriteToClient, &adr, sizeof(int));
+                    myassert(ret != -1, "Erreur write adr present dans orderExist");
+                    myassert(ret == sizeof(int), "Ecriture partielle adr present dans orderExist");
+
+                    //             . envoyer le résultat au client
+                    ret = write(data->fdWriteToClient, &card, sizeof(int));
+                    myassert(ret != -1, "Erreur write card dans orderExist");
+                    myassert(ret == sizeof(int), "Ecriture partielle card dans orderExist");
+                }
+        }
     //END TODO
 }
 
@@ -218,12 +272,34 @@ void orderSum(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
+    int adr,ret;
+    float sum;
+
     // - traiter le cas ensemble vide (pas de premier worker) : la somme est alors 0
-    // - envoyer au premier worker ordre sum (cf. master_worker.h)
-    // - recevoir accusé de réception venant du premier worker (cf. master_worker.h)
-    // - recevoir résultat (la somme) venant du premier worker
+    if (!data->hasRootWorker)
+    {
+        sum = 0.0f;
+    }
+    else
+        {
+            // - envoyer au premier worker ordre sum (cf. master_worker.h)
+            // - recevoir accusé de réception venant du premier worker (cf. master_worker.h)
+            // - recevoir résultat (la somme) venant du premier worker
+
+            sum = 420.0f; //TEMP
+        }
+    
     // - envoyer l'accusé de réception au client (cf. client_master.h)
+    adr = CM_ANSWER_SUM_OK;
+    ret = write(data->fdWriteToClient, &adr, sizeof(int));
+    myassert(ret != -1, "Erreur write adr dans orderSum");
+    myassert(ret == sizeof(int), "Ecriture partielle adr dans orderSum");
+
     // - envoyer le résultat au client
+    ret = write(data->fdWriteToClient, &sum, sizeof(float));
+    myassert(ret != -1, "Erreur write sum dans orderSum");
+    myassert(ret == sizeof(float), "Ecriture partielle sum dans orderSum");
+
     //END TODO
 }
 
@@ -264,6 +340,7 @@ void orderInsert(Data *data)
     float elt = mwReceiveFloat(data->fdReadFromClient);
     insertOne(data, elt);
     mwSendInt(data->fdWriteToClient, CM_ANSWER_INSERT_OK);
+
 }
 
 
@@ -274,12 +351,7 @@ void orderInsertMany(Data *data)
 {
     TRACE0("[master] ordre insertion tableau\n");
     myassert(data != NULL, "il faut l'environnement d'exécution");
-    //TODO
-    // - recevoir le tableau d'éléments à insérer en provenance du client
-    // - pour chaque élément du tableau
-    //       . l'insérer selon l'algo vu dans orderInsert (penser à factoriser le code)
-    // - envoyer l'accusé de réception au client (cf. client_master.h)
-    //END TODO
+
     int nb = mwReceiveInt(data->fdReadFromClient);
     for (int i = 0; i < nb; i++)
     {
@@ -298,13 +370,6 @@ void orderPrint(Data *data)
     TRACE0("[master] ordre affichage\n");
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
-    //TODO
-    // - traiter le cas ensemble vide (pas de premier worker)
-    // - envoyer au premier worker ordre print (cf. master_worker.h)
-    // - recevoir accusé de réception venant du premier worker (cf. master_worker.h)
-    //   note : ce sont les workers qui font les affichages
-    // - envoyer l'accusé de réception au client (cf. client_master.h)
-    //END TODO
     if (! data->hasRootWorker)
         printf("ensemble vide\n");
     else
