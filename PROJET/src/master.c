@@ -292,10 +292,14 @@ void orderSum(Data *data)
     else
         {
             // - envoyer au premier worker ordre sum (cf. master_worker.h)
-            // - recevoir accusé de réception venant du premier worker (cf. master_worker.h)
-            // - recevoir résultat (la somme) venant du premier worker
+            mwSendInt(data->fdWriteToFirstWorker, MW_ORDER_SUM);
 
-            sum = 420.0f; //TEMP
+            // - recevoir accusé de réception venant du premier worker (cf. master_worker.h)
+            int adrWorker = mwReceiveInt(data->fdReadFromFirstWorker);
+            myassert(adrWorker == MW_ANSWER_SUM, "Erreur : reponse inattendue du worker dans orderSum");
+
+            // - recevoir résultat (la somme) venant du premier worker
+            sum = mwReceiveFloat(data->fdReadFromFirstWorker);
         }
     
     // - envoyer l'accusé de réception au client (cf. client_master.h)
