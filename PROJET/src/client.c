@@ -190,26 +190,72 @@ static void parseArgs(int argc, char * argv[], Data *data)
 /************************************************************************
  * Partie multi-thread
  ************************************************************************/
-//TODO Une structure pour les arguments à passer à un thread (aucune variable globale autorisée)
+typedef struct
+{
+    const float *tab;
+    int debut;
+    int fin;
+    float elt;
+    int *result;
+    pthread_mutex_t *mutex;
+} ThreadData;
 
-//TODO
-// Code commun à tous les threads
-// Un thread s'occupe d'une portion du tableau et compte en interne le nombre de fois
-// où l'élément recherché est présent dans cette portion. On ajoute alors,
-// en section critique, ce nombre au compteur partagé par tous les threads.
-// Le compteur partagé est la variable "result" de "lauchThreads".
-// A vous de voir les paramètres nécessaires  (aucune variable globale autorisée)
-//END TODO
+void * codeThread(void * arg)
+{
+    ThreadData *td = (ThreadData *) arg;
+    int compteur = 0;
+    int ret;
+
+    for (int i = td->debut; i < td->fin; i++)
+    {
+        if (td->tab[i] == td->elt)
+            compteur ++;
+    }
+
+    ret = pthread_mutex_lock(td->mutex);
+    myassert(ret == 0, "Erreur pthread_mutex_lock");
+    (*(td->result)) += compteur;
+    ret = pthread_mutex_unlock(td->mutex);
+    myassert(ret == 0, "Erreur pthread_mutex_unlock");
+
+    return NULL;
+}
 
 void lauchThreads(const Data *data)
 {
     //TODO déclarations nécessaires : mutex, ...
+    pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
     int result = 0;
     float * tab = ut_generateTab(data->nb, data->min, data->max, 0);  // cf. utils.h
 
     //TODO lancement des threads
-
     //TODO attente de la fin des threads
+    pthread_t *tabId = malloc(data->nbThreads * sizeof(pthread_t));
+    myassert(tabId != NULL, "Erreur malloc tabId");
+    ThreadData *datas = malloc(data->nbThreads * sizeof(ThreadData));
+    myassert(datas != NULL, "Erreur malloc datas");
+
+    for (int i = 0; i < data->nbThreads; i++)
+    {
+        datas[i].tab = tab;
+        datas[i].debut = (i * data->nb) / data->nbThreads;
+        datas[i].fin = ((i + 1) * data->nb) / data->nbThreads;
+        datas[i].elt = data->elt;
+        datas[i].result = &result;
+        datas[i].mutex = &mutex;
+    }
+
+    for (int i = 0; i < data->nbThreads; i++)
+    {
+        int ret = pthread_create(&(tabId[i]), NULL, codeThread, &(datas[i]));
+        myassert(ret == 0, "Erreur pthread_create");
+    }
+
+    for (int i = 0; i < data->nbThreads; i++)
+    {
+        int ret = pthread_join(tabId[i], NULL);
+        myassert(ret == 0, "Erreur pthread_join");
+    }
 
     // résultat (result a été rempli par les threads)
     // affichage du tableau si pas trop gros
@@ -237,7 +283,12 @@ void lauchThreads(const Data *data)
     else
         printf("=> PB ! le résultat calculé par les threads est incorrect\n");
 
-    //TODO libération des ressources    
+    //TODO libération des ressources
+    int ret = pthread_mutex_destroy(&mutex);
+    myassert(ret == 0, "Erreur pthread_mutex_destroy");
+    free(datas);
+    free(tabId);
+    free(tab);   
 }
 
 
