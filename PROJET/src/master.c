@@ -128,11 +128,15 @@ void orderHowMany(Data *data)
     else
         {
             // - envoyer au premier worker ordre howmany (cf. master_worker.h)
-            // - recevoir accusé de réception venant du premier worker (cf. master_worker.h)
-            // - recevoir résultats (deux quantités) venant du premier worker
+            mwSendInt(data->fdWriteToFirstWorker, MW_ORDER_HOW_MANY);
 
-            nbTotal = 10; //TEMP
-            nbDistincts = 7; //TEMP
+            // - recevoir accusé de réception venant du premier worker (cf. master_worker.h)
+            int adrWorker = mwReceiveInt(data->fdReadFromFirstWorker);
+            myassert(adrWorker == MW_ANSWER_HOW_MANY, "Erreur : reponse inattendue du worker dans orderHowMany");
+
+            // - recevoir résultats (deux quantités) venant du premier worker
+            nbTotal = mwReceiveInt(data->fdReadFromFirstWorker);
+            nbDistincts = mwReceiveInt(data->fdReadFromFirstWorker);
         }
     
     // - envoyer l'accusé de réception au client (cf. client_master.h)
