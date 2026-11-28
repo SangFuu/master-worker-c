@@ -121,13 +121,45 @@ static void howManyAction(Data *data)
     myassert(data != NULL, "il faut l'environnement d'exécution");
 
     //TODO
+    int nbTotalG = 0, nbDistinctsG = 0;
+    int nbTotalD = 0, nbDistinctsD = 0;
+
     // - traiter les cas où les fils n'existent pas
     // - pour chaque fils
-    //       . envoyer ordre howmany (cf. master_worker.h)
-    //       . recevoir accusé de réception (cf. master_worker.h)
-    //       . recevoir deux résultats (nb elts, nb elts distincts) venant du fils
+    if (data->pidLeft != -1)
+    {
+        //       . envoyer ordre howmany (cf. master_worker.h)
+        mwSendInt(data->fdToLeft, MW_ORDER_HOW_MANY);
+
+        //       . recevoir accusé de réception (cf. master_worker.h)
+        int adr = mwReceiveInt(data->fdFromLeft);
+        myassert(adr == MW_ANSWER_HOW_MANY, "Mauvais accuse howmany fils gauche");
+
+        //       . recevoir deux résultats (nb elts, nb elts distincts) venant du fils
+        nbTotalG += mwReceiveInt(data->fdFromLeft);
+        nbDistinctsG += mwReceiveInt(data->fdFromLeft);
+    }
+
+    if (data->pidRight != -1)
+    {
+        //       . envoyer ordre howmany (cf. master_worker.h)
+        mwSendInt(data->fdToRight, MW_ORDER_HOW_MANY);
+
+        //       . recevoir accusé de réception (cf. master_worker.h)
+        int adr = mwReceiveInt(data->fdFromRight);
+        myassert(adr == MW_ANSWER_HOW_MANY, "Mauvais accuse howmany fils droit");
+
+        //       . recevoir deux résultats (nb elts, nb elts distincts) venant du fils
+        nbTotalD += mwReceiveInt(data->fdFromRight);
+        nbDistinctsD += mwReceiveInt(data->fdFromRight);
+    }
     // - envoyer l'accusé de réception au père (cf. master_worker.h)
+    mwSendInt(data->fdOut, MW_ANSWER_HOW_MANY);
+
     // - envoyer les résultats (les cumuls des deux quantités + la valeur locale) au père
+    mwSendInt(data->fdOut, nbTotalG + nbTotalD + data->card);
+    mwSendInt(data->fdOut, nbDistinctsG + nbDistinctsD + 1);
+
     //END TODO
 }
 
